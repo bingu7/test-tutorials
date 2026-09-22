@@ -45,6 +45,12 @@ description: 软件测试知识体系站点更新日志和版本记录。
 - **社交分享卡片**：开启 Material social 插件，自动为每页生成 og:image 分享卡片（1200×630），在微信/知乎等平台转发时显示标题与配图
 
 ### 改进
+- **Python 接口自动化教程可读性重写：37 处「标题直接接代码」补齐讲解，并修掉一处重复标题**：读者反馈"太干巴，一个标题然后就是一段代码，看不懂就很烦"。核查发现全篇 103 个小节里有 **37 个小节标题后紧跟代码块、零句说明**（如 3.1~3.4、5.1~5.4、6.1~6.3、11.1~11.3），初学者看到 `Session`、`Fixture`、`conftest.py` 这类概念时没有任何铺垫；同时 **`### 3.7 高级选项` 连续出现两次**（编辑事故：两行标题间只隔一个空行）。
+  - **改法**：不是加水词，而是每节先讲"解决什么问题 + 为什么这么写 + 坑在哪"，再上代码。重点补的是**代价与边界**，例如：不设 `timeout` 在 CI 上表现为"构建超时"而非"用例失败"，会把排查方向带偏；`except` 顺序写反父类会吃掉子类分支；用例命名不规范时 Pytest **不报错、只是安静地一条都不跑**；分层时机应"痛了才分"（三条用例建七个目录只会让人不敢动）；`auth_session` 式地改写全局 Session 的副作用会让"未登录访问""越权测试"直接做不了；`|| true` 与 `continue-on-error` 会造成假绿流水线（补了正确的失败还原写法）；两种"乱码"要分清——`\u6d4b\u8bd5` 改一行即可还原，`æµ‹è¯•` 是解码错了、数据已损坏
+  - **修掉两处会误导人的事实性错误**：① `cron: '0 2 * * *'` 原注释写"每天凌晨 2 点跑"，**实际 GitHub Actions 的 cron 按 UTC 解释，对应北京时间 10:00**（已查官方文档确认，并补上新版 Actions 的 `timezone` 字段用法、只在默认分支运行、最短间隔 5 分钟、高负载会延迟或丢任务等限制）；② 关于缺 `__init__.py` 的症状，实测报错是 **`import file mismatch`** 而非 `ModuleNotFoundError`，已改为附真实报错原文
+  - **发现并标注一处前后矛盾**：2.3 节 `requirements.txt` 装的是 `jsonpath-ng`，7.4 节代码却是 `from jsonpath import jsonpath`（老库），**装了一个 import 另一个必然报 `ModuleNotFoundError`**。已在代码前加醒目提示，并补上 `jsonpath-ng` 的等价写法（取不到时返回 `[]`，同样需先判空）
+  - **新增内容均经实测而非"看着对"**：异常继承关系、`response.ok` 对 `302` 返回 `True`（易误判）、老库 `jsonpath` 取不到时返回布尔值 `False` 导致 `[0]` 抛 `TypeError: 'bool' object is not subscriptable`、`jsonpath-ng` 返回 `[]`、pytest 同名用例文件的真实报错与 `__init__.py` 的修复效果、`isinstance(True, int)` 为真故数字类型断言需排除 bool；GitHub Actions 的 `steps.<id>.outcome` 语义与 cron 的 UTC 语义对照官方文档原文核实
+  - **渲染与门禁验证**：用与 `mkdocs.yml` 相同的扩展配置实际渲染全文，确认 103 个代码围栏闭合、20 个表格结构正常（新增表格未被 `attr_list` 破坏）、代码块内容未被吞；`_verify_content.py`、`_check_counts.py`、`_check_tasks.py`、`_check_labs.py`、`_check_table_html.py`、`_check_anchors.py` 全部通过
 - **新增 `_check_anchors.py`：站内锚点检查（本地即可跑，无需构建）**：此前失效锚点只能靠 CI 的 `lychee --include-fragments` 在**推送后**发现，本地没有任何对应检查——本轮就因此推挂过一次构建。现在把这项检查提前到本地，并接入 `_verify_content.py` 与 CI（构建前跑，快速失败）
   - **实现方式**：用 Markdown 库按与 `mkdocs.yml` 相同的扩展配置渲染每个 md，再取标题 id，**不依赖 4 分钟的构建**。经 `--self-test` 比对确认，其提取结果与 MkDocs 构建产物在全部 139 个页面上**完全一致**（唯一差异是主题模板注入的 `__comments`，已在自检中排除）
   - **覆盖两种链接写法**：Markdown 的 `](...#frag)` 与 HTML 的 `<a href="...#frag">`。后者容易被忽略，但首页与 `章节练习与参考答案.md` 都在用（6 处页内跳转），漏掉即形成检查盲区
