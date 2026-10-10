@@ -97,20 +97,39 @@ Fiddler 本质是一个 **中间人代理（Man-in-the-Middle Proxy）**，所�
 
 **Step 2：基础参数配置**
 
-`Tools` → `Options` → `General` 标签：
+`Tools` → `Options` → `General` 标签，新版 Fiddler Classic 的界面如下：
 
-- 勾选 `Show a message when HTTPS-protected traffic is...`（HTTPS 警告提示）
-- 勾选 `Check for updates on startup`（关闭可避免启动慢）
+| 选项 | 建议 | 说明 |
+|------|------|------|
+| `Notify me for updates on startup` | 可取消勾选 | 每次启动都联网查更新会拖慢启动，测试机建议关掉 |
+| `Enable IPv6 (if available)` | 保持勾选 | 默认即可 |
+| `Participate in the Fiddler Classic Improvement Program` | 可取消勾选 | 上报使用数据，公司内网测机关掉更稳妥 |
+| `Enable high-resolution timers` | 保持勾选 | 保持时间统计精度 |
+| `Automatically stream audio & video` | 保持勾选 | 大体积音视频不整段读进内存，避免抓包卡顿 |
+| `If protocol violations are observed` | 保持 `Warn on critical errors` | 协议异常提示级别 |
+| `Systemwide Hotkey` | 默认 `CTRL + ALT + F` | 全局热键，用于快速切到 Fiddler 定位请求 |
+
+!!! note "教材旧写法说明"
+    有些资料会写「在 `General` 标签勾选 `Show a message when HTTPS-protected traffic is...`」。
+    这是**较老版本**的界面：新版 Fiddler Classic 的 `General` 标签已不再包含该选项，
+    `Check for updates on startup` 的实际标签名也变成了 `Notify me for updates on startup`。
+    **以你本机 `Tools` → `Options` 里实际看到的选项为准**，找不到的项直接跳过，不用纠结。
 
 **Step 3：连接配置**
 
 `Tools` → `Options` → `Connections` 标签：
 
-- `Fiddler listens on port`: 8888（默认端口，可修改）
+- `Fiddler Classic listens on port`: 8888（默认端口，可修改）
 - 勾选 `Allow remote computers to connect`（允许远程设备连接，移动端抓包必选）
 - 勾选 `Act as system proxy on startup`（启动时自动设为系统代理）
+- 勾选 `Monitor all connections`（监视所有连接，默认保持勾选）
+- `Bypass Fiddler Classic for URLs that start with`: 默认有 `<-loopback>`，**保留不要删**
 
-修改后需 **重启 Fiddler** 生效。
+!!! tip "新版标签名带了 Classic"
+    新版把 `Fiddler listens on port` 改成了 `Fiddler Classic listens on port`，只是产品改名，
+    端口含义不变。看到名字不一样不要以为抄错了。
+
+修改后需 **重启 Fiddler** 生效（窗口底部也提示 `Changes may not take effect until Fiddler Classic is restarted.`）。
 
 ---
 
@@ -596,8 +615,11 @@ if (m_SimulateModem) {
 
 1. 定期 `Ctrl + X` 清空会话列表
 2. 设置过滤器只抓关心的域名
-3. `Tools` → `Options` → `General` 取消勾选 `Decode Compressed Content`（用时再手动解码）
+3. `Tools` → `Options` → `General` 确认**勾选** `Automatically stream audio & video`（音视频内容边下边传，不会整段缓存进内存）
 4. 关闭不需要的进程，减少干扰会话
+
+!!! note "`Decode Compressed Content` 在哪里"
+    网上不少教程写「在 `Tools` → `Options` → `General` 取消勾选 `Decode Compressed Content`」，但这一项**不在 Options 里**，而在搜索对话框：`Edit` → `Find Sessions...` → `Options` 分组 → `Decode compressed content`（勾选后会在搜索时先解压响应体）。它只影响搜索行为，和抓包卡顿无关，找不到属正常现象。
 
 ### 9.6 Fiddler 关闭后浏览器无法上网
 
