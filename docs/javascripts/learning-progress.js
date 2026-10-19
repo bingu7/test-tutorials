@@ -105,7 +105,7 @@
                 { id: '基础理论/敏捷测试教程', name: '敏捷测试', url: '/基础理论/敏捷测试教程-软件测试版/' }
             ],
             quizzes: ['testing-theory', 'istqb-terms', 'test-pyramid', 'testcase-design', 'exploratory-testing', 'agile-testing'],
-            labs: [],
+            labs: [{ id: 'case-design-boundary', name: '用例设计：边界与等价类' }],
             practiceUrl: '/章节练习与参考答案/'
         },
         phase2: {
@@ -125,7 +125,10 @@
                 { id: '工具操作/网络知识教程', name: '网络知识', url: '/工具操作/网络知识教程-软件测试版/' }
             ],
             quizzes: ['sql-basics', 'linux-basics', 'network-basics', 'git-basics', 'docker-basics', 'postman-basics', 'fiddler-basics', 'charles-basics', 'regex-basics', 'redis-mongodb', 'packet-debug-workflow'],
-            labs: [{ id: 'regex-log-extract', name: '正则：日志字段提取' }],
+            labs: [
+                { id: 'regex-log-extract', name: '正则：日志字段提取' },
+                { id: 'sql-amount-audit', name: 'SQL：三段数据校验' }
+            ],
             practiceUrl: '/章节练习与参考答案/'
         },
         phase3: {
@@ -140,7 +143,10 @@
                 { id: '专项测试/移动端专项测试教程', name: '移动端专项测试', url: '/专项测试/移动端专项测试教程-软件测试版/' },
             ],
             quizzes: ['api-basics', 'api-advanced', 'jmeter-basics', 'security-basics', 'ai-testing', 'shift-left-right', 'mobile-testing'],
-            labs: [{ id: 'perf-metrics', name: 'JMeter：性能指标换算' }],
+            labs: [
+                { id: 'perf-metrics', name: 'JMeter：性能指标换算' },
+                { id: 'api-assertion-tiers', name: '接口：响应校验三层断言' }
+            ],
             practiceUrl: '/章节练习与参考答案/'
         },
         phase4: {

@@ -46,6 +46,8 @@ MD_EXTENSIONS = [
 ]
 MD_CONFIG = {"toc": {"permalink": True}}
 
+from urllib.parse import unquote as Unquote  # noqa: E402
+
 FRONTMATTER = re.compile(r"\A---\r?\n.*?\r?\n---\r?\n", re.S)
 HEADING_ID = re.compile(r'<h[1-6][^>]*\bid="([^"]+)"')
 # Markdown 链接中的片段：](#frag) 或 ](path.md#frag)
@@ -114,11 +116,23 @@ def resolve_target(source: Path, target: str) -> str:
     return page_key(DOCS / (joined if joined.endswith(".md") else joined + ".md"))
 
 
+NOT_A_HEADING = re.compile(r"^(__codelineno|__toc|__comments)|\d$")
+
+
 def check() -> int:
     page_ids = collect_ids()
     broken = []
     checked = 0
     unresolved = []
+    common_frags = []
+
+    # 最常见的错法：把中文标题照抄成锚点。
+    # 这里显式探测一遍，避免它被“恰好指向了别的 id”掩盖过去。
+    for md in sorted(DOCS.rglob("*.md")):
+        for m in re.finditer(r"^#{1,6}\s+(.+?)\s*$", md.read_text(encoding="utf-8"), re.M):
+            title = m.group(1)
+            if title in page_ids[page_key(md)]:
+                common_frags.append((md, title))
 
     for md in sorted(DOCS.rglob("*.md")):
         raw = strip_frontmatter(md.read_text(encoding="utf-8"))
@@ -136,15 +150,25 @@ def check() -> int:
         for target, frag in candidates:
             if target.startswith(("http://", "https://", "mailto:")):
                 continue
+            if NOT_A_HEADING.match(frag) or Unquote(frag) in ("",):
+                # 代码行号锚点（__codelineno-*）、toc 内部锚点、纯数字脚注：
+                # 这些由主题模板或 markdown 扩展在渲染期生成，不在 md 源码里，
+                # 比对源码 id 必然判错，直接跳过。
+                continue
             key = resolve_target(md, target)
             if key not in page_ids:
                 unresolved.append((md, target, frag))
                 continue
             checked += 1
-            if frag not in page_ids[key]:
+            if Unquote(frag) not in page_ids[key]:
                 broken.append((md, target, frag, key))
 
     print(f"扫描 {len(page_ids)} 个文档，核对 {checked} 处站内锚点")
+    if common_frags:
+        print(f"\n发现 {len(common_frags)} 处“照抄中文标题”的锚点（slugify 会丢弃中文，必然失效）：\n")
+        for md, title in common_frags:
+            print(f"  {md.relative_to(ROOT)}")
+            print(f"    锚点  : #{title}")
     if unresolved:
         print(f"（另有 {len(unresolved)} 处未能定位目标页，交由断链检查处理）")
         for md, target, frag in unresolved[:5]:

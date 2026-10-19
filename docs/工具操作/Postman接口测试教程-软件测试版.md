@@ -168,29 +168,86 @@ Postman 是一款功能强大的 **API 开发与测试平台**，最初是 Chrom
 
 ### 3.1 左侧侧边栏
 
-| 模块 | 用途 |
-|------|------|
-| `Collections` | 接口集合（最核心，所有接口按项目组织在此） |
-| `Environments` | 环境变量管理（开发/测试/生产） |
-| `Mock Servers` | 模拟服务器 |
-| `Monitors` | 接口监控任务 |
-| `History` | 请求历史记录 |
-| `APIs` | API 设计（OpenAPI/Swagger） |
-| `Flows` | 可视化接口编排（新功能） |
+侧边栏有 7 个入口，但**日常只用 3 个**。按使用频率排，不要平均用力：
+
+| 模块 | 日常用途 | 新手要不要立刻学 |
+|------|----------|------------------|
+| `Collections` | 接口集合，所有接口按项目组织在此 | ✅ **主战场，第一天就要建** |
+| `Environments` | 环境变量（开发/测试/生产） | ✅ **第二天就要用，否则换环境会疯** |
+| `History` | 请求历史，点回去即可重发 | ✅ 随手用，调试时救急 |
+| `Mock Servers` | 模拟服务器，后端没写完时用 | ⏸ 第 11 章再学 |
+| `Monitors` | 定时执行接口，监控可用性 | ⏸ 了解即可，公司多用专业监控 |
+| `APIs` | OpenAPI/Swagger 接口设计 | ⏸ 偏开发，测试只需能导入 |
+| `Flows` | 可视化接口编排 | ⏸ 新功能，别在它上面耗时间 |
+
+!!! warning "一个真实的新手坑：只在 History 里调接口"
+    新手最常见的坏习惯是「每次从 History 点开、改一改、再 Send」，从不建 Collection。
+
+    代价会在 **需求变更那天** 一次性爆发：开发说「登录接口域名换了」，
+    你攒了 60 条历史记录，**没有任何一处集中可改**，只能一条条重发。
+
+    **判断标准很简单**：同一个接口你打算发第 3 次，就该把它存进 Collection。
+
+    - `History` 是**草稿纸**：随手试，关掉就没了
+    - `Collection` 是**资产**：能参数化、能批量跑、能进 CI
 
 ### 3.2 中间核心区
 
-- **请求方法下拉框**：GET / POST / PUT / PATCH / DELETE / HEAD / OPTIONS 等
-- **URL 输入框**：支持变量 `{{base_url}}/api/login`
-- **Send 按钮**：发送请求（也可下拉选择 `Send and Download` 下载响应）
+| 控件 | 是什么 | 新手容易踩的点 |
+|------|--------|----------------|
+| 请求方法下拉框 | GET / POST / PUT / PATCH / DELETE / HEAD / OPTIONS | **方法选错返回 405，不是 404**，别急着报「接口不存在」 |
+| URL 输入框 | 请求地址，支持 `{{base_url}}/api/login` | 变量名写错（如 `{{Base_Url}}`）不会报错，**原样发出去** |
+| `Send` 按钮 | 发送请求 | 下拉还有 `Send and Download`，只在测文件下载时用 |
+| `Save` 按钮 | 存进 Collection | 不 Save 的请求，关掉标签页就没了 |
+| `Params` | URL 查询参数，与 URL 输入框**双向同步** | 在 URL 手写 `?a=1` 和在 Params 表格填，是同一份数据 |
+| `Headers` | 请求头 | 有 9 个自动加的隐藏头（如 `User-Agent`），点 `hidden` 可见 |
+| `Body` | 请求体，仅 POST/PUT/PATCH 等有意义 | **选错格式是最常见的 400**，见 [5.3](#53-body) |
+| Response 区 | 响应结果 | 默认 `Pretty` + `JSON`；看原始报文切 `Raw` |
+
+!!! tip "先学会看这个绿色圆点"
+    URL 输入框右侧、环境选择器旁边有一个小圆点：
+
+    - **绿色**：当前环境变量全部解析成功
+    - **橙色 / 红色**：有 `{{...}}` 变量没找到值
+
+    **看到非绿色就先别点 Send**。否则你会拿字面量 `{{token}}` 去请求，
+    然后花半小时疑惑为什么一直 401。
+
+    > 自查方法：点开圆点会列出「哪些变量未解析」。
+    > 如果列表非空，去 `Environments` 里补齐，而不是改请求。
 
 ### 3.3 响应区关键信息
 
-- **Status**：HTTP 状态码
-- **Time**：响应耗时
-- **Size**：响应大小
-- **Cookies**：响应 Cookie
-- **Headers**：响应头数量
+响应区不是「看一眼 200 就关掉」。这 5 个数字各有用途：
+
+| 字段 | 在哪看 | 测试人员拿它做什么 |
+|------|--------|--------------------|
+| `Status` | 右上角 `200 OK` | 第一道判断。**注意：业务失败也常返回 200**，见下方红框 |
+| `Time` | 右上角 `234 ms` | 粗筛性能异常。同一接口平时 50ms、今天 800ms → 提 Bug |
+| `Size` | 右上角 `1.2 KB` | 列表接口体积暴涨 → 分页失效或字段冗余 |
+| 响应 `Headers` | 下方 `Headers` 标签 | 查 `Content-Type` 是否对、`Set-Cookie`、`X-Request-Id`（找日志用） |
+| `Test Results` | 下方 `Test Results` 标签 | 你写的断言跑了几条、过几条。**这才是回归的凭据** |
+
+!!! danger "「200 就是成功」是新手最贵的一次误判"
+    国内大量后端会这样设计——HTTP 状态码 200，但业务其实失败了：
+
+    ```json
+    { "code": 40101, "msg": "用户名或密码错误", "data": null }
+    ```
+
+    如果你的断言只写 `pm.response.to.have.status(200)`，这条用例**永远绿灯**，
+    真实 Bug 已经漏到线上。
+
+    **正确做法**：HTTP 状态码 + 业务 `code` + 关键字段**三重断言**。
+    完整写法见 [8.2 常用断言模板](#82)。
+
+    **花 10 秒验证你的系统是不是这种设计**：
+    把登录接口的密码故意改错，发一次。
+
+    - 如果返回 **HTTP 200 且 `code` 非 0** → 你的系统就是这种设计，
+      只断言 200 等于没写断言
+    - 如果返回 **HTTP 4xx** → 你的系统状态码语义规范，
+      但仍建议补业务码断言，防止后续改版
 
 ---
 
@@ -282,34 +339,82 @@ URL 中 `?` 后面的部分，如 `?page=1&size=10`。
 
 ### 5.3 Body（请求体）
 
-POST/PUT 等请求需要携带 Body，Postman 支持 6 种类型：
+这是新手**报错最集中**的地方。6 种类型不是知识点，是 6 个开关，**选错就直接 400**。
+
+#### 5.3.0 先看这张表：我该选哪个
+
+**不要背名词，看接口文档怎么说**：
+
+| 接口文档 / 开发说的 | 选这个 | 自动带的 Content-Type |
+|---------------------|--------|----------------------|
+| 「JSON 传参」「application/json」 | **raw → JSON** | `application/json` |
+| 「表单」「form 提交」「multipart」 | **form-data** | `multipart/form-data` |
+| 「表单」但明确不是 multipart | **x-www-form-urlencoded** | `application/x-www-form-urlencoded` |
+| 「上传文件」单个大文件 | **binary** | 按文件推断 |
+| 「GraphQL 查询」 | **GraphQL** | `application/json` |
+| 「不需要参数」「参数在 URL 里」 | **none** | 无 |
+
+!!! danger "选错的代价：你不会看到「格式选错了」这种友好提示"
+    **两种类型混用是最高频的 400**，而且报错信息通常没法帮你定位：
+
+    | 错误组合 | 后端实际看到 | 典型报错 |
+    |----------|--------------|----------|
+    | 用 `raw+JSON` 发到要 form 的接口 | Body 是一串 JSON 文本，没有字段 | `缺少必填参数 username` |
+    | 用 `x-www-form-urlencoded` 发到要 JSON 的接口 | 后端 JSON 解析器拿到 `a=1&b=2` | `JSON parse error` / `Unexpected character` |
+    | 用 `form-data` 传 JSON 字段 | 字段值变成 `"[object Object]"` | `参数类型错误` |
+    | 选了 `raw` 但子类型留在 `Text` | Content-Type 是 `text/plain` | `415 Unsupported Media Type` |
+
+    **判断依据**：不要猜，去看接口文档的 `Content-Type`，
+    或者问开发要一条能跑通的 curl（里面有 `-H "Content-Type: ..."` 和 `-d` 参数）。
 
 #### 5.3.1 none
-无请求体
+
+无请求体。**只用于 GET、DELETE，或参数全在 URL 里的接口**。
+
+⚠️ 注意一个隐蔽坑：如果接口是 POST 且**必须**有 Body，
+选了 `none` 会发一个空 Body，后端可能返回 `Required request body is missing`
+——这个报错指向「Body 为空」，但根因常是「你以为不用填」。
 
 #### 5.3.2 form-data
-表单格式，支持文件上传，常用于文件接口：
+
+`multipart/form-data`，**支持文件上传**，也支持普通文本字段。
 
 | Key | Value | Type |
 |-----|-------|------|
 | username | testuser | Text |
 | avatar | (选择文件) | File |
 
-请求 Content-Type 自动为 `multipart/form-data`
+**什么时候必须用它**：接口既要传普通字段**又要传文件**。这是它相对
+`binary` 的唯一优势——`binary` 只能传一个裸文件，加不了其他字段。
+
+**容易踩的点**：
+
+- 字段类型忘了从 `Text` 切成 `File` → 后端收到的是文件路径字符串
+- 同一个 Key 要传多个文件，用 `Key[]` 或重复 Key（看后端实现）
 
 #### 5.3.3 x-www-form-urlencoded
-URL 编码格式，传统表单提交：
+
+`application/x-www-form-urlencoded`，传统网页表单提交，本质是：
 
 ```
 username=testuser&password=123456
 ```
 
-Content-Type 自动为 `application/x-www-form-urlencoded`
+**为什么它还在用**：这是 `<form>` 标签的默认编码，很多老系统、内部后台、
+以及 OAuth2 的取 token 接口都用它。
+
+!!! warning "一个特别常见的坑：OAuth2 取 token 接口"
+    很多 OAuth2 的 `/oauth/token` 接口要求
+    `Content-Type: application/x-www-form-urlencoded`。
+
+    新手用 `raw+JSON` 去请求，得到 `invalid_client` 或 `unsupported_grant_type`，
+    然后开始怀疑 Client ID 填错了——**其实只是 Body 格式不对**。
 
 #### 5.3.4 raw
-原始数据，可选子类型：JSON / XML / HTML / Text / JavaScript
 
-**最常用：raw + JSON**
+原始数据，子类型可选 `JSON` / `XML` / `HTML` / `Text` / `JavaScript`。
+
+**日常 90% 的接口都是 raw + JSON**：
 
 ```json
 {
@@ -319,11 +424,38 @@ Content-Type 自动为 `application/x-www-form-urlencoded`
 }
 ```
 
+**两个必须养成的习惯**：
+
+1. **子类型一定切到 `JSON`**，不要停在默认的 `Text`，
+   否则发出去的是 `Content-Type: text/plain` → 415
+2. 写完点一下 `Beautify`（Ctrl+B），**JSON 少一个逗号或括号**时这里能看出来
+
+!!! tip "怎么确认 Content-Type 真的发对了"
+    在 `Headers` 标签里点 `hidden`，确认有一行：
+
+    ```
+    Content-Type: application/json
+    ```
+
+    如果**没有这一行**，说明你选的是 `Text` 子类型，
+    或者手动删过——这时请求一定发不出去。
+
 #### 5.3.5 binary
-二进制文件，用于上传单个文件
+
+二进制，用于上传**单个**文件，不做任何包装。
+
+**和 form-data 的区别**：`binary` 发的是文件原始字节流，
+后端收到的是整个请求体就是文件内容；`form-data` 有边界分隔符和字段名。
+
+**怎么选**：看接口文档写的是 `multipart/form-data`（→ form-data）
+还是「请求体为文件二进制」（→ binary）。
 
 #### 5.3.6 GraphQL
-GraphQL 查询专用格式
+
+GraphQL 专用，Postman 会把它包装成 `{"query": ..., "variables": ...}` 发给后端。
+
+**测试人员最常用的场景**：验证 GraphQL 的**字段级权限**——
+只查 `id` 和查 `user.password`，看后端有没有真的做字段过滤。
 
 ### 5.4 Authorization（鉴权）
 
@@ -1083,60 +1215,181 @@ Postman 提供 fork/merge 功能：
 
 ## 十五、常见问题排查
 
+这一章按**「症状 → 先分清是哪一类 → 再按清单排」**来组织。
+新手最常犯的错不是不会排查，是**看到 401 就去改 Token**——而真正的原因可能是变量没解析。
+
+### 15.0 先做一次分诊：问题出在哪一层
+
+**任何一个「请求失败」，先问自己这 3 个问题**，能把排查范围砍掉 2/3：
+
+| 现象 | 大概率层次 | 先查这个 | 跳到 |
+|------|-----------|----------|------|
+| 根本没发出请求 / Console 无记录 | **变量层** | URL 旁圆点是不是绿的 | [15.3](#153) |
+| 发出去了，但 401 / 403 | **鉴权层** | Console 里 `Authorization` 头长什么样 | [15.1](#151-401-403) |
+| 发出去了，但 404 | **路由层** | 实际请求的完整 URL 是什么 | [15.2](#152-404) |
+| 发出去了，但 400 / 415 | **Body 层** | Content-Type 和格式是否配对 | [5.3](#53-body) |
+
+!!! tip "每次排查第一步都做这件事：打开 Console"
+    `View` → `Show Postman Console`（或 `Ctrl+Alt+C`）。
+
+    **Console 会显示 Postman 实际发出去的原始请求**——
+    URL 里变量有没有被替换、Header 里到底有没有 `Authorization`、
+    Body 实际是什么内容，全在这里。
+
+    没有 Console，你就是在猜；打开 Console，你是在看证据。
+    **这比下面所有清单加起来都重要。**
+
 ### 15.1 接口返回 401 / 403
 
-- 检查 Token 是否正确（特别注意 `Bearer ` 前缀和空格）
-- 检查 Token 是否过期
-- 检查用户角色权限
-- 通过 Console 查看实际发送的 Header
+**先分清这两个码的语义，排查方向完全不同**：
+
+| 码 | 含义 | 谁的问题 |
+|----|------|----------|
+| `401 Unauthorized` | **没认证**：没带凭证、凭证无效、凭证过期 | 你的 Token / Header 有问题 |
+| `403 Forbidden` | **认证了，但没权限**：身份有效，权限不足 | 你的**账号角色**有问题，改 Token 没用 |
+
+!!! warning "最常见的 401 原因：`Bearer ` 后面少了空格"
+    `Authorization: Bearer abc123` ✅
+    `Authorization: Bearerabc123` ❌ —— 后端解析失败，直接 401
+
+    另外：如果**你自己在 Headers 里手写了 `Authorization`**，
+    同时 `Auth` 标签又选了 `Bearer Token`，
+    会**发两个同名 Header**，后端取到哪个不确定。**只留一个。**
+
+**排查清单（按顺序，不要跳）**：
+
+1. Console 里确认请求**确实带了** `Authorization` 头——没有就是没配上
+2. 确认格式是 `Bearer <token>`（注意空格，且 `Bearer` 大小写要一致）
+3. 用同一 Token 在 `jwt.io` 解码（**只看 `exp` 字段，不要把 Token 贴到任何在线工具**，
+   本地解码即可），确认没过期
+4. 如果 Code 里 401、直接点 Send 却 200 → 说明是**变量没传给 Cookie/Header**，看 [15.3](#153)
+5. 401 都排除了仍是 **403** → 换一个有权限的账号试，确认是权限问题而不是 Token 问题
 
 ### 15.2 接口返回 404
 
-- 检查 URL 拼写
-- 检查请求方法（GET/POST 不能混用）
-- 检查环境变量是否生效（鼠标悬停 `{{base_url}}` 查看实际值）
-- 检查接口是否已发布到对应环境
+**404 有三种完全不同的成因，别混在一起查**：
+
+| 成因 | 现象 | 怎么确认 |
+|------|------|----------|
+| URL 真的拼错了 | 路径里可能有重复 `/` 或少了 `/api` | Console 里看完整 URL |
+| **方法错了**（如该 POST 写成 GET） | 有些框架对方法不匹配返回 404 而非 405 | 换方法再发一次 |
+| **变量没解析**，变成了字面量 | URL 里能直接看到 `{{base_url}}` 字样 | 看 URL 旁圆点颜色 |
+
+!!! danger "最隐蔽的一种：「环境没选」导致请求发到错的地方"
+    如果你有「开发/测试」两个环境，**忘了选环境**时 `{{base_url}}` 不会被替换。
+    Postman 会把 `{{base_url}}/api/users` **原样**发出去，
+    有些网关会把它路由到一个 404 页面——**看起来像接口不存在**。
+
+    **确认方法**：Console 里看 `GET` 后面那串。
+    如果里面还有 `{{` 和 `}}`，问题就在变量，不在接口。
 
 ### 15.3 变量没有生效
 
-排查清单：
+这是**最高频、也最容易被误判为「后端接口坏了」**的一类问题。
 
-- 是否已选中环境（右上角）
-- 变量名称是否拼写一致（区分大小写）
-- `Current Value` 是否有值（不是只填了 `Initial Value`）
-- 变量作用域是否被覆盖（同名变量高层级优先）
+**按这个顺序查，通常前 2 步就能定位**：
 
-!!! tip "诊断方法"
-    在 Tests 中打印脱敏后的 token，例如 `token.slice(0, 8) + "..."`，从 Console 判断是否成功提取。不要打印完整 token。
+1. **看 URL 旁的圆点颜色**——橙色/红色就是有变量没解析，点开能看到是哪个
+2. **确认选中了环境**（右上角下拉框），很多人建了环境但没激活
+3. **变量名大小写完全一致**——`{{base_url}}` ≠ `{{BASE_URL}}`，Postman 不报错，直接原样发
+4. **`Current Value` 有值吗**——只填了 `Initial Value` 时，本地实际生效的是空
+5. **作用域被覆盖了吗**——同名变量优先级：`Local > Data > Environment > Collection > Global`
+
+!!! tip "诊断方法：在 Console 里看替换后的真实值"
+    在 `Pre-request Script` 里加一行，把最终解析结果打出来：
+
+    ```javascript
+    console.log("base_url =", pm.variables.get("base_url"));
+    console.log("token 前 8 位 =", (pm.variables.get("token") || "").slice(0, 8));
+    ```
+
+    如果打印出 `undefined`，说明变量压根不存在；
+    如果打印出 `{{base_url}}` 字面量，说明是**作用域没激活**。
+
+    ⚠️ **永远不要 `console.log` 完整 Token**——截图分享时最容易泄露。
 
 ### 15.4 SSL 证书错误
 
-测试环境常用自签名证书：
+测试环境常用自签名证书，报错通常是：
 
-- `Settings` → `General` → 关闭 `SSL certificate verification`
-- Newman 命令行：添加 `-k` 参数
+```
+Error: self signed certificate in certificate chain
+SSL Error: Unable to verify the first certificate
+```
+
+**排查顺序**：
+
+1. 先判断：是**只有测试环境报**，还是所有环境都报？
+   - 只有测试环境 → 自签名证书，正常，按下面关闭校验
+   - 所有环境都报 → 注意了，可能是**中间人抓包**（公司网络策略或被劫持），先问运维
+2. `Settings` → `General` → 关闭 `SSL certificate verification`
+3. Newman 命令行加 `-k`：`newman run xxx.json -k`
+
+!!! warning "关闭证书校验是测试环境的手段，不是默认配置"
+    把关闭校验的状态带到生产环境回归里，等于**放弃了证书有效性验证**，
+    证书过期、域名不匹配这类问题就测不出来了。**跑生产用例前检查这一项。**
 
 ### 15.5 文件上传失败
 
-- 检查 Body 类型是否选 `form-data`
-- 检查 Type 列是否选 `File`
-- Postman 设置 → `Allow reading files outside working directory` 是否开启
-- 文件路径是否包含中文/特殊字符
+**按「Body 类型 → 字段类型 → 文件权限 → 编码」四级排查**：
+
+| 层级 | 检查项 | 典型报错 |
+|------|--------|----------|
+| Body 类型 | 是否选了 `form-data`（不是 raw） | `Required request part 'file' is not present` |
+| 字段类型 | Key 那一行的 Type 列是否是 `File` | 后端收到文件名字符串 |
+| 文件权限 | `Settings` → `Allow reading files outside working directory` | `Error: ENOENT` / 文件读不到 |
+| 文件名 | 路径含中文/空格/特殊字符 | 偶发失败，换纯英文路径试 |
 
 ### 15.6 Collection Runner 卡住不动
 
-- 检查 `Delay` 是否设置过大
-- 检查是否有死循环 `setNextRequest`
-- 通过 Console 查看是否有未捕获异常
+**先分清是「卡住」还是「很慢」**：
+
+- **很慢**：看 `Delay` 设置，以及请求是否真的每次都超时（Console 有耗时）
+- **真卡住**：通常是脚本问题，不是 Postman 的问题
+
+**排查清单**：
+
+1. `Delay` 是否被设成很大的值（如 5000ms × 100 次 = 8 分钟）
+2. 有没有 `setNextRequest` 形成**无限循环**——检查跳转条件是否可能永不满足
+3. Console 里找**未捕获异常**：某个请求脚本抛错后，Runner 可能停在那一条
+4. 数据文件行数是否远大于预期（一次跑几千条会以为卡死）
 
 ### 15.7 中文乱码
 
-- 响应区右上角切换 `UTF-8` 编码
-- 请求 Body Header 添加 `Content-Type: application/json; charset=utf-8`
+**分清楚是「响应乱码」还是「请求乱码」，解法不一样**：
+
+| 现象 | 原因 | 解法 |
+|------|------|------|
+| 响应区中文显示成 `æµ‹è¯•` | 响应头 `Content-Type` 没带 charset，Postman 猜错编码 | 响应区右上角手动切 `UTF-8` |
+| 后端收到的中文变成乱码 | 请求 Body 没声明字符集 | Header 补 `Content-Type: application/json; charset=utf-8` |
+
+!!! tip "在断言里防乱码"
+    中文乱码是**可以用断言抓到的**，别靠人眼看：
+
+    ```javascript
+    pm.test("响应中文未乱码", function () {
+        const raw = pm.response.text();
+        // 乱码特征：出现连续的拉丁扩展字符
+        pm.expect(raw).to.not.match(/[ÃÂåæè][\x80-\xBF]/);
+    });
+    ```
 
 ### 15.8 Postman 不能访问内网接口
 
-桌面版需配置代理或在内网机器上运行。或将代理指向公司 VPN 代理。
+**先确认是哪一层进不去**，别一上来就配代理：
+
+| 情况 | 判断方法 | 处理 |
+|------|----------|------|
+| 本机都 ping 不通 | 浏览器也打不开 | 网络/VPN 问题，找运维 |
+| 浏览器能开，Postman 不能 | 只有 Postman 失败 | **Postman 走了代理**（见下） |
+| 需要经过公司代理 | 浏览器配了 PAC/代理 | 在 `Settings` → `Proxy` 填代理地址 |
+
+!!! danger "最常见的原因：你为了抓包配了 Fiddler 代理，然后忘了关"
+    按 [2.3 基础设置](#23) 配过 `127.0.0.1:8888` 的人，
+    **Fiddler 一关，Postman 所有请求都会失败**（连不上代理）。
+
+    排查方法：`Settings` → `Proxy`，看 `Use custom proxy configuration`
+    是不是还勾着。访问内网时应该**关掉这个开关**。
 
 ---
 
@@ -1349,6 +1602,57 @@ Postman 提供 fork/merge 功能：
 - [ ] 能使用 Pre-request Script 提取 Token
 - [ ] 能使用 Tests 编写断言
 - [ ] 能使用 Collection Runner 批量执行
+
+### 在线自测 { #sec-lab }
+
+上面的四层断言是思路，这道题把它变成可运行的校验器：解析响应、校验金额与明细一致、扫描敏感字段。典型错误答案（只看状态码、金额写死）会被判分拦住。
+
+<div class="code-lab" data-lab-id="api-assertion-tiers"></div>
+
+<script type="application/json" class="code-lab-spec">
+{
+  "title": "写一个会抓缺陷的响应校验器（而不是只看状态码）",
+  "prelude": "import json\n\n# 一次「订单查询」接口的正常响应（字符串形式，模拟收到的原始响应体）\nGOOD_BODY = json.dumps({\n    'code': 0,\n    'message': 'success',\n    'data': {\n        'orderId': 'ORD-20260901-0001',\n        'status': 'paid',\n        'amount': 1299.00,\n        'items': [\n            {'productId': 101, 'name': 'monitor', 'quantity': 1, 'price': 1299.00}\n        ],\n        'createdAt': '2026-09-01T10:00:03+08:00',\n    },\n}, ensure_ascii=False)\n\n# 敏感字段词表：判分时在 prelude 里给出，避免各人自造词表导致误判\nSENSITIVE = ('password', 'idCard', 'id_card', 'mobile', 'phone', 'token')\n",
+  "starterCode": "# SENSITIVE 已在上方给出，直接使用即可\n\n\ndef parse(body_text, status_code):\n    \"\"\"任务 1（协议层）：把响应体解析成 dict。\n\n    返回 (ok: bool, data_or_none):\n      - status_code 不是 200        -> (False, None)\n      - 响应体不是合法 JSON          -> (False, None)\n      - 响应体是合法 JSON 但不是对象  -> (False, None)\n      - 其他情况                    -> (True, dict)\n    \"\"\"\n    # TODO: 在这里实现\n    pass\n\n\ndef check_amount(data):\n    \"\"\"任务 2（数据层）：校验 amount 与 items 明细累加一致。\n\n    累加规则：sum(item['price'] * item['quantity'] for item in data['items'])\n    返回 bool。金额比较请容忍 1 分钱以内的浮点误差（< 0.005）。\n    data 缺少 items 或 items 为空时返回 False（空订单不该出现在这个接口里）。\n    \"\"\"\n    # TODO: 在这里实现\n    pass\n\n\ndef find_sensitive(body_text):\n    \"\"\"任务 3（安全层）：返回响应体里出现的敏感字段名列表（小写，去重，按字母序）。\n\n    判定：只要响应原文里（不区分大小写）出现了 SENSITIVE 里的某个词，就算命中。\n    没命中返回空列表 []。\n    \"\"\"\n    # TODO: 在这里实现\n    pass\n",
+  "tests": [
+    {
+      "name": "任务 1：正常响应解析成功",
+      "code": "ok, d = parse(GOOD_BODY, 200)\nassert ok is True, f'正常响应应返回 True，实际 {ok}'\nassert isinstance(d, dict) and d.get('code') == 0, f'应解析出 dict 且 code 为 0，实际 {d}'",
+      "hint": "用 json.loads()，并用 try/except json.JSONDecodeError 兜住非法 JSON"
+    },
+    {
+      "name": "任务 1：非 200、非 JSON、JSON 但不是对象都要判失败",
+      "code": "assert parse(GOOD_BODY, 500)[0] is False, '状态码 500 应判失败'\nassert parse('<html>502 Bad Gateway</html>', 200)[0] is False, 'HTML 响应体应判失败'\nassert parse('[1, 2, 3]', 200)[0] is False, 'JSON 数组不是对象，应判失败'\nassert parse('<html>', 200)[1] is None, '失败时应返回 None 作为数据'\nassert parse('{\"code\": 0}', 200)[1] == {'code': 0}, '合法 JSON 对象应作为第二项返回'",
+      "hint": "注意这四种情况的返回第二项都应是 None，不要抛异常"
+    },
+    {
+      "name": "任务 2：金额与明细一致时通过",
+      "code": "ok, d = parse(GOOD_BODY, 200)\nassert ok is True, f'正常响应应解析成功，实际 ok={ok}'\nassert check_amount(d['data']) is True, f\"1299.00 应与 1 件 1299.00 一致，data={d.get('data') if d else None}\"\ntwo = {'amount': 798.00, 'items': [\n    {'price': 399.00, 'quantity': 2}]}\nassert check_amount(two) is True, '798.00 应与 2 件 399.00 一致'",
+      "hint": "sum(item['price'] * item['quantity']) 再和 data['amount'] 比"
+    },
+    {
+      "name": "任务 2：开发改了折扣却没改 amount 时必须报错",
+      "code": "import copy\nbad = copy.deepcopy(dict(code=0, data={'amount': 9999.00,\n      'items': [{'productId': 101, 'name': 'monitor', 'quantity': 1, 'price': 1299.00}]}))\nassert check_amount(bad['data']) is False, 'amount=9999 与明细 1299 不一致，应返回 False'\nassert check_amount({'amount': 100, 'items': []}) is False, '空 items 应返回 False'",
+      "hint": "这是这道题的重点：只断言状态码的测试，永远发现不了这一类缺陷"
+    },
+    {
+      "name": "任务 3：正常响应不含敏感字段",
+      "code": "assert find_sensitive(GOOD_BODY) == [], f'正常响应不应命中敏感字段，实际 {find_sensitive(GOOD_BODY)}'",
+      "hint": "注意 GOOD_BODY 里有 productId、createdAt，别把它们误判成敏感字段"
+    },
+    {
+      "name": "任务 3：大小写混写也要抓到",
+      "code": "leak = '{\"data\": {\"userPassword\": \"x\", \"Mobile\": \"138\"}}'\nr = find_sensitive(leak)\nassert r == ['mobile', 'password'], f\"应命中 ['mobile', 'password']，实际 {r}\"",
+      "hint": "先把响应体整体 lower()，再逐个子串检查；返回的是 SENSITIVE 里的标准写法"
+    }
+  ]
+}
+</script>
+
+做完点「检查答案」，每题都会给出具体提示。全对之后，本页会在学习进度里
+自动标记为已通过（进度存在浏览器本地，换设备不会同步）。
+
+---
 
 ### 推荐下一步
 

@@ -82,6 +82,16 @@ jobs:
           # 显式开启社交分享卡片生成（social 插件 enabled: !ENV [CI, false]）
           CI: 'true'
 
+      # jieba 中文分词会往索引正文里塞大量 U+200B，
+      # 清洗后索引约减半，搜索行为不变。必须在 build 之后、上传之前执行。
+      - name: Slim search index
+        run: python _slim_search_index.py
+
+      # Material 主题自带 bundle/search/main.css 的 sourcemap，约 1.2 MB。
+      # 它们只对主题开发者有用，对线上访客是纯流量浪费。
+      - name: Drop theme sourcemaps
+        run: find site -name '*.map' -type f -delete
+
       - name: Check built site for broken internal links
         uses: lycheeverse/lychee-action@v2
         with:
