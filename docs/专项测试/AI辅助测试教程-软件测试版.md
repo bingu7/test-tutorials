@@ -402,7 +402,7 @@ npx percy exec -- python test_visual.py
 
 ### 6.1 用 Copilot 审查测试脚本
 
-在 VS Code 中，选中代码后按 `Ctrl+Shift+I`（或自定义快捷键）让 Copilot 审查：
+在 VS Code 中，选中代码后按 `Ctrl+Shift+I` 让 Copilot 审查（不同版本默认键有调整，早年是 Ctrl+I，以命令面板搜 "Inline Chat" 实际显示的快捷键为准）：
 
 ```python
 # 待审查的测试脚本（有问题的版本）
@@ -497,7 +497,7 @@ class LoginPage:
 ### 7.2 数据隐私
 
 !!! warning "不要把公司代码贴给公共 AI"
-    - 公共 AI（ChatGPT 网页版）会将对话用于模型训练
+    - 公共 AI 的免费网页版**可能**将对话用于模型训练（默认策略与关闭入口随厂商随时调整，用前在设置里确认；各家的付费版与 API 通道默认不训练）
     - 敏感数据（密码、Token、用户信息）绝对不能贴给公共 AI
     - 建议使用企业版 AI（如 ChatGPT Enterprise、Azure OpenAI）或本地部署模型
 
@@ -762,7 +762,7 @@ GenAI 应用：相同输入 → **可能不同输出**
 
 ### 10.3 按 OWASP LLM Top 10 设计测试
 
-给 GenAI 应用做安全测试时，不要凭感觉列风险。**OWASP LLM Top 10** 是业界通用的 LLM 应用风险清单，可直接当作测试大纲逐条覆盖：
+给 GenAI 应用做安全测试时，不要凭感觉列风险。**OWASP LLM Top 10（2025 版）** 是业界通用的 LLM 应用风险清单，可直接当作测试大纲逐条覆盖（下表即 2025 版条目；后续换代会重排编号，覆盖前先对一次官方页面）：
 
 | 编号 | 风险 | 测试关注点 |
 |------|------|-----------|

@@ -178,7 +178,7 @@ Postman 是一款功能强大的 **API 开发与测试平台**，最初是 Chrom
 | `Mock Servers` | 模拟服务器，后端没写完时用 | ⏸ 第 11 章再学 |
 | `Monitors` | 定时执行接口，监控可用性 | ⏸ 了解即可，公司多用专业监控 |
 | `APIs` | OpenAPI/Swagger 接口设计 | ⏸ 偏开发，测试只需能导入 |
-| `Flows` | 可视化接口编排 | ⏸ 新功能，别在它上面耗时间 |
+| `Flows` | 可视化接口编排 | ⏸ 官方已转入维护态（2026-01 起 Flows Webhooks 已下线），别在它上面耗时间 |
 
 !!! warning "一个真实的新手坑：只在 History 里调接口"
     新手最常见的坏习惯是「每次从 History 点开、改一改、再 Send」，从不建 Collection。
@@ -472,6 +472,8 @@ Postman 内置多种鉴权方式，选中后自动添加对应 Header：
 | `Digest Auth` | 摘要鉴权 |
 | `AWS Signature` | AWS 签名 |
 
+> 实际支持不止这 8 种（v10 后还加了 JWT Bearer、Hawk、NTLM、Akamai EdgeGrid 等），新手掌握上表几种就够用，其余遇到再查。
+
 **Bearer Token 示例：**
 
 - Type 选择 `Bearer Token`
@@ -597,7 +599,7 @@ Collection 是接口的逻辑分组容器，类似文件夹。一个项目通常
 3. 可选配置：
    - **Authorization**：集合级鉴权，所有子请求继承
    - **Pre-request Scripts**：集合级前置脚本（每个请求执行前都运行）
-   - **Tests**：集合级测试脚本
+   - **Tests**：集合级测试脚本（v11 起改叫 Scripts → Post-response）
    - **Variables**：集合级变量
 
 ### 7.3 文件夹组织
@@ -648,7 +650,7 @@ Collection 是接口的逻辑分组容器，类似文件夹。一个项目通常
 
 ### 8.1 编写位置
 
-请求 Tab → `Tests` 标签下，使用 JavaScript 编写。不需要精通 JavaScript，Postman 提供了 `pm.test()`、`pm.expect()`、`pm.response` 等辅助对象，照着模板写就行。
+请求 Tab → `Tests` 标签（v11+ 界面里更名为 `Scripts` → `Post-response`），使用 JavaScript 编写。不需要精通 JavaScript，Postman 提供了 `pm.test()`、`pm.expect()`、`pm.response` 等辅助对象，照着模板写就行。
 
 ### 8.2 常用断言模板
 

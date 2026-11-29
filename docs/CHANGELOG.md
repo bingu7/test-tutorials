@@ -128,6 +128,18 @@ description: 软件测试知识体系站点更新日志和版本记录。
   - **接口测试教程**：BloomRPC（已停维护）改推 Postman gRPC/Apifox/grpcurl；YApi 标注多年停维护
   - **职业发展路线图**：标题与薪资注明"2025 年调研口径"，页脚更新为 2026-11（不编造新数据，引导读者核对当期行情）
   - **Python 基础教程**：requests 锁版本示例 2.31.0→2.34.2
+- **15 处低风险滚动过时内容清理（P2 批次，2026-11-29）**：
+  - **Docker 教程**：示例镜像 tag 全部校准——`mysql:5.7`（2023-10 EOL）→ 8.4 LTS 注明、`openjdk:11-jre` → `eclipse-temurin:17-jre`（官方 openjdk 镜像停更）、`mongo:6`（2025-07 EOL）→ `mongo:8`、`rabbitmq:3-management` → `4-management`、`elasticsearch:8.10.0` → `9.5.7`（Hub 实查无 major 别名）、`golang:1.20` → `1.25`、Python 多版本矩阵 3.8/3.10/3.12 → 3.12/3.13/3.14（3.8 已 EOL）；完成检查清单里残留的 `docker-compose` V1 写法改 `docker compose`
+  - **Selenium 教程**：Grid 的 docker-compose 删除已废弃的 `version:` 字段并注明原因；远程执行 `command_executor` 去掉 Grid 3 时代的 `/wd/hub` 后缀
+  - **JMeter 教程**：InfluxDB 版本差异说明补 3.x（2025 年发布、接入方式重写）与 1.x 生命周期尾声标注
+  - **Linux 教程**：免密登录示例 `ssh-keygen -t rsa` → `ed25519`（注明老系统才退回 rsa）；发行版表 CentOS 行改为 RHEL/Rocky/Alma 并注明 CentOS 7 EOL
+  - **Redis 与 MongoDB 教程**：RDM 标注"基本停更"，推荐 RedisInsight（官方）+ ARDM（活跃）
+  - **网络知识教程**：example.com 的具体解析 IP（2025 年已更换）全部换成 RFC 5737 文档专用段 203.0.113.x 并注明，共 3 处
+  - **禅道教程**：2.4 节前新增"菜单路径与版本对应"说明（15-18 版路径为主，20/21 版导航已重构）
+  - **AI 辅助测试教程**：Copilot 快捷键注明随版本变化；"免费网页版会将对话用于训练"改为反映现行各厂商策略（付费/API 默认不训练）；OWASP LLM Top 10 标注为 2025 版（原表内容即 2025 版，无需改条目）
+  - **移动端专项教程**：兼容矩阵 OS 行更新为 Android 8.0-16 / iOS 13-26（iOS 26 按年份命名）
+  - **Postman 教程**：Flows 标注官方已转维护态（2026-01 Webhooks 下线）；鉴权表补注 v10 后还有 JWT Bearer 等；两处 `Tests` 标签补注 v11 更名 Scripts
+  - **测试左右移教程**：ChaosBlade 下载 tag 1.7.2 → 1.8.2（Releases 实查 2026-10 最新主线），并注明以 releases 页为准
 
 ### 计划中
 - 添加更多项目实战案例

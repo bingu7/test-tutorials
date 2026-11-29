@@ -46,7 +46,7 @@ Linux 命令很多，新手不要按字典背。测试工作里先掌握“查�
 
 | 发行版 | 特点 | 包管理 |
 |--------|------|--------|
-| **CentOS / RHEL** | 企业级首选，稳定 | `yum` / `dnf` |
+| **RHEL / Rocky / Alma** | 企业级首选，稳定（CentOS 7 已于 2024-06 EOL，新选型用 Rocky/Alma 替代） | `yum` / `dnf` |
 | **Ubuntu** | 桌面友好，社区活跃 | `apt` |
 | **Debian** | Ubuntu 基础，稳定 | `apt` |
 | **Alpine** | 体积小，Docker 常用 | `apk` |
@@ -158,7 +158,7 @@ bye                      # 退出
 
 ```bash
 # 在本地生成密钥对（一路回车）
-ssh-keygen -t rsa
+ssh-keygen -t ed25519      # ed25519 更安全更快，当前推荐；老系统不支持时才退回 -t rsa
 
 # 将公钥发送到服务器
 ssh-copy-id username@192.168.1.100

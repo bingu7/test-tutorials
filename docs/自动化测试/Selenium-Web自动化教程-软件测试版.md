@@ -1359,8 +1359,7 @@ Selenium Grid 让测试分布到多台机器/多个浏览器并行执行。
 
 ```yaml
 # docker-compose.yml
-version: '3'
-
+# Compose V2 已废弃 version 字段，新文件不需要也不应再写 version:
 services:
   selenium-hub:
     image: selenium/hub:4
@@ -1406,7 +1405,7 @@ from selenium.webdriver.chrome.options import Options
 
 options = Options()
 driver = webdriver.Remote(
-    command_executor="http://localhost:4444/wd/hub",
+    command_executor="http://localhost:4444",   # Grid 4 默认路径就是 /；/wd/hub 是 Grid 3 的旧路径
     options=options
 )
 ```

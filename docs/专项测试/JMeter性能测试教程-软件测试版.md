@@ -732,8 +732,9 @@ JMeter → Backend Listener → InfluxDB → Grafana 仪表盘
 | application | my_test |
 
 !!! info "InfluxDB 版本差异"
-    - InfluxDB 1.x：`http://host:8086/write?db=jmeter`
+    - InfluxDB 1.x：`http://host:8086/write?db=jmeter`（1.x 已进入生命周期尾声，仅存量环境使用，新环境别再选它）
     - InfluxDB 2.x：API 路径改为 `/api/v2/write?org=xxx&bucket=jmeter`，需用支持 2.x 的 Backend Listener 实现（或社区插件），并配置 Token。
+    - InfluxDB 3.x（2025 年发布 Core/Enterprise/Cloud）：架构重写，接入方式与 1.x/2.x 不同，落地前以官方文档为准；从 1.x 迁移建议先升 2.x 过渡。
 
 ---
 

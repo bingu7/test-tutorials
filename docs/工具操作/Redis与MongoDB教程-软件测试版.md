@@ -96,8 +96,8 @@ SELECT 1
 | 工具 | 平台 | 特点 |
 |------|------|------|
 | **RedisInsight** | 全平台 | 官方免费 |
-| **Another Redis Desktop Manager** | 全平台 | 开源免费 |
-| **Redis Desktop Manager** | 全平台 | 商业 |
+| **Another Redis Desktop Manager** | 全平台 | 开源免费，更新活跃 |
+| **Redis Desktop Manager** | 全平台 | 商业；近年基本停更，新选型不推荐 |
 
 ### 2.4 基础命令
 

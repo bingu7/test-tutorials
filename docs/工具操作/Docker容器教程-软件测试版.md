@@ -223,9 +223,9 @@ docker search nginx
 # 拉默认 latest 标签
 docker pull mysql
 
-# 拉指定版本
+# 拉指定版本（示例用 8.0 / 8.4 LTS；5.7 已于 2023-10 停止维护，老项目迁移时才需要）
 docker pull mysql:8.0
-docker pull mysql:5.7
+docker pull mysql:8.4
 
 # 从指定仓库拉
 docker pull registry.example.com/myapp:v1.0
@@ -506,7 +506,7 @@ docker run -d -p 5000:5000 myapp:v1
 ```dockerfile
 FROM ubuntu:22.04
 FROM python:3.10-slim
-FROM openjdk:11-jre
+FROM eclipse-temurin:17-jre      # openjdk 官方镜像已停更，Java 改用 temurin
 FROM nginx:alpine
 ```
 
@@ -690,7 +690,7 @@ reports/
 
 ```dockerfile
 # 构建阶段
-FROM golang:1.20 AS builder
+FROM golang:1.25 AS builder
 WORKDIR /src
 COPY . .
 RUN go build -o app
@@ -1080,7 +1080,7 @@ docker run -d \
   -p 15672:15672 \
   -e RABBITMQ_DEFAULT_USER=admin \
   -e RABBITMQ_DEFAULT_PASS=admin \
-  rabbitmq:3-management
+  rabbitmq:4-management   # 3.x 仍可用，4.x 为当前主版本
 
 # 管理界面：http://localhost:15672
 ```
@@ -1093,7 +1093,7 @@ docker run -d \
   -p 27017:27017 \
   -e MONGO_INITDB_ROOT_USERNAME=admin \
   -e MONGO_INITDB_ROOT_PASSWORD=admin \
-  mongo:6
+  mongo:8   # 6.0 已于 2025-07 结束支持，新项目用 8.x
 ```
 
 ### 9.5 一键起 Elasticsearch
@@ -1106,7 +1106,7 @@ docker run -d \
   -e "discovery.type=single-node" \
   -e "xpack.security.enabled=false" \
   -e "ES_JAVA_OPTS=-Xms512m -Xmx512m" \
-  elasticsearch:8.10.0
+  elasticsearch:9.5.7   # 官方无 major 别名 tag，用精确版本；8.19.x 为旧 LTS 线
 ```
 
 !!! warning "注意"
@@ -1188,10 +1188,10 @@ docker run --rm -v $(pwd)/reports:/app/allure-results api-test
 
 ### 10.2 场景二：多版本兼容性测试
 
-测试代码在 Python 3.8 / 3.10 / 3.12 上是否兼容：
+测试代码在 Python 3.12 / 3.13 / 3.14 上是否兼容：
 
 ```bash
-for ver in 3.8 3.10 3.12; do
+for ver in 3.12 3.13 3.14; do
   docker run --rm \
     -v $(pwd):/app -w /app \
     python:$ver \
@@ -1460,7 +1460,7 @@ docker exec -it container bash
 ### 12.1 开发测试规范
 
 - 一个容器一个进程
-- 镜像版本固定（用 `mysql:8.0`，不用 `mysql:latest`）
+- 镜像版本固定（用 `mysql:8.4` 这类具体版本，不用 `mysql:latest`）
 - 数据持久化用卷
 - 配置外部化（环境变量、配置文件）
 - 用 docker-compose 编排
@@ -1693,7 +1693,7 @@ docker compose logs app
 - [ ] 能使用 docker ps 查看容器
 - [ ] 能使用 docker logs 查看容器日志
 - [ ] 能使用 docker stop、docker rm 停止和删除容器
-- [ ] 能使用 docker-compose 启动多容器服务
+- [ ] 能使用 docker compose 启动多容器服务
 - [ ] 理解镜像和容器的区别
 
 ### 推荐下一步
