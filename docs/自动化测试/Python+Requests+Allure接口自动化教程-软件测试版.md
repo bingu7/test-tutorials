@@ -184,17 +184,17 @@ pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
 创建 `requirements.txt`：
 
 ```
-requests==2.31.0
-pytest==7.4.3
-pytest-html==4.1.1
-allure-pytest==2.13.2
-pyyaml==6.0.1
-loguru==0.7.2
-jsonpath-ng==1.6.0
-faker==20.1.0
+requests==2.34.2
+pytest==9.2.0
+pytest-html==4.2.0
+allure-pytest==2.16.2
+pyyaml==6.0.4
+loguru==0.8.0
+jsonpath-ng==1.16.0
+faker==40.63.0
 ```
 
-> 注：`jsonpath` 老库多年未更新，推荐使用 `jsonpath-ng`（功能更全、活跃维护）；如需更轻量可选 `jsonpath-python`。
+> 注：锁版本是为了团队环境可复现，以上为 2026-11 实测可用的组合，不必理解为"最低要求"；`jsonpath` 老库多年未更新，推荐使用 `jsonpath-ng`（功能更全、活跃维护）；如需更轻量可选 `jsonpath-python`。
 
 安装：
 
@@ -231,7 +231,7 @@ brew install allure
 
 ```bash
 # 下载前到 https://github.com/allure-framework/allure2/releases 确认最新稳定版
-ALLURE_VERSION=2.30.0
+ALLURE_VERSION=2.46.2
 wget -O allure.tgz https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.tgz
 tar -zxvf allure.tgz -C /opt/
 # 添加软链接
@@ -240,7 +240,8 @@ allure --version
 ```
 
 !!! warning "注意"
-    Allure 依赖 Java 8+，需先安装 JDK。
+    Allure 2 命令行是 Java 应用，依赖 Java 8+（建议 JDK 11/17），需先安装 JDK。
+    另有新一代 Allure Report 3（npm 生态、Node.js 环境运行、无需 Java），本教程仍以更普及的 Allure 2 为准。
 
 ### 2.5 安装 IDE
 
@@ -1560,7 +1561,7 @@ except ValueError:      # json() 解析失败时抛的是 ValueError
 项目名称=电商接口自动化
 测试环境=test
 BaseUrl=https://api-test.example.com
-Python版本=3.10
+Python版本=3.12
 执行人=tester
 ```
 
@@ -1819,14 +1820,12 @@ import pytest
 import allure
 from loguru import logger
 
-@pytest.hookimpl(hookwrapper=True, tryfirst=True)
+@pytest.hookimpl(wrapper=True, tryfirst=True)
 def pytest_runtest_makereport(item, call):
     """Pytest 钩子：每个用例执行后自动调用。失败时截图并记录日志。
-    hookwrapper=True 表示包裹用例执行，tryfirst 确保先于其他钩子运行。
-    可以直接复制使用，不需要完全理解内部机制。"""
-    outcome = yield
-    report = outcome.get_result()
-    
+    wrapper=True 是 pytest 8+ 的新式钩子包装（旧写法 hookwrapper=True 在 pytest 9 中已报错弃用），
+    tryfirst 确保先于其他钩子运行。可以直接复制使用，不需要完全理解内部机制。"""
+    report = yield   # 新式包装中，yield 的返回值就是本次执行的报告对象
     if report.when == "call" and report.failed:
         # 记录到日志
         logger.error(f"用例失败：{item.name}")
@@ -1838,6 +1837,7 @@ def pytest_runtest_makereport(item, call):
             name="失败堆栈",
             attachment_type=allure.attachment_type.TEXT
         )
+    return report    # 必须把报告对象返回，否则 pytest 内部拿不到结果
 ```
 
 **`report.when == "call"` 这个判断别漏掉。** 一个用例的执行分三个阶段：`setup`（前置准备）、`call`（用例本身）、`teardown`（清理）。不加判断的话：
@@ -2139,12 +2139,12 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.10'
+          python-version: '3.12'
       
       - name: Install dependencies
         run: |
@@ -2152,7 +2152,7 @@ jobs:
       
       - name: Install Allure
         run: |
-          ALLURE_VERSION=2.30.0
+          ALLURE_VERSION=2.46.2
           wget -O allure.tgz https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.tgz
           sudo tar -zxvf allure.tgz -C /opt/
           sudo ln -sf /opt/allure-${ALLURE_VERSION}/bin/allure /usr/local/bin/allure
@@ -2167,7 +2167,7 @@ jobs:
       
       - name: Upload Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: allure-report
           path: ./reports/allure-report
@@ -2210,7 +2210,7 @@ jobs:
 
 **只在定时回归的场景下可以考虑不加这一步**（核心是看趋势而不是卡住发布）；**如果是 PR 门禁，绝不能漏**，否则就是最典型的"假绿流水线"——代码有缺陷，但因为测试报告没被检查，直接合进了主干。
 
-**3. 下载 Allure 用了固定版本号 `2.30.0`。** **别用 `latest`**：某天上游发新版改了命令行参数，你的流水线会毫无征兆地挂掉，而代码一行没改——这种问题排查起来非常费时。**固定版本，定期手动升级**，所有 CI 依赖都适用这条规则。
+**3. 下载 Allure 用了固定版本号 `2.46.2`。** **别用 `latest`**：某天上游发新版改了命令行参数，你的流水线会毫无征兆地挂掉，而代码一行没改——这种问题排查起来非常费时。**固定版本，定期手动升级**，所有 CI 依赖都适用这条规则。
 
 > 另外注意 `pip install -r requirements.txt` 没加速镜像。**GitHub Actions 的 runner 在境外，访问 pypi.org 没问题**，加速镜像反而可能超时——这也是 CI 和本地环境差异的一个典型例子，第 2.2 节的镜像配置主要针对国内网络。
 
@@ -2397,13 +2397,13 @@ allure serve ./reports/allure-results
 
 **Allure 命令行工具是用 Java 写的**，所以即使 Python 环境完全正常，生成报告这一步也会因为找不到 Java 而失败。**症状是 `allure generate` 报 `JAVA_HOME is not set` 或 `'java' 不是内部或外部命令`** ——报错里出现"java"时，就别再折腾 pip 包了，问题在系统环境。
 
-Allure 需要 Java 8+：
+Allure 2 需要 Java 8+（建议 11/17）：
 
 ```bash
 java -version
 # 没有则安装
-# Ubuntu: sudo apt install openjdk-11-jdk
-# CentOS: sudo yum install java-11-openjdk
+# Ubuntu: sudo apt install openjdk-17-jdk
+# RHEL/兼容系: sudo dnf install java-17-openjdk
 ```
 
 **CI 上要特别注意这一点**：GitHub Actions 的 `ubuntu-latest` runner **默认装了 Java**，但如果你用精简镜像或在 Docker 里跑，就必须显式安装。**12.2 节那份 workflow 只装了 Allure 没装 Java，正因为 runner 自带**——换成自建 runner 时要记得补上。
@@ -2560,7 +2560,7 @@ pytest -n auto # 自动检测 CPU 数
 ---
 
 !!! info "文档说明"
-    本教程基于 Python 3.10、Requests 2.31、Pytest 7.4、Allure 2.24 编写。
+    本教程基于 Python 3.12、Requests 2.34、Pytest 9.2、Allure 2.46 编写（2026-11 校准）。
 
 !!! info "测试纪律"
     自动化测试请在专门的测试环境执行，禁止使用生产账号、生产数据。涉及第三方接口注意调用频率限制，避免被封禁。账号密码、Token 等敏感信息使用环境变量或加密存储，不要硬编码在代码中。

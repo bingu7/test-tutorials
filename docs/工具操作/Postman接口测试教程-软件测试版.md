@@ -1052,7 +1052,7 @@ jobs:
   api-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Newman
         run: |
           npm install -g newman
@@ -1065,7 +1065,7 @@ jobs:
             --reporter-htmlextra-export ./report.html
       - name: Upload Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-report
           path: ./report.html

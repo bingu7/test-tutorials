@@ -254,7 +254,7 @@ GitHub Actions 示例：
 
 ```yaml
 - name: Upload artifacts
-  uses: actions/upload-artifact@v4
+  uses: actions/upload-artifact@v7
   with:
     name: test-artifacts
     path: |
@@ -410,7 +410,7 @@ jobs:
 
       - name: Upload artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: regression-artifacts
           path: |
@@ -462,8 +462,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install deps
@@ -630,8 +630,8 @@ jobs:
       smoke:
         runs-on: ubuntu-latest
         steps:
-          - uses: actions/checkout@v4
-          - uses: actions/setup-python@v5
+          - uses: actions/checkout@v7
+          - uses: actions/setup-python@v7
             with:
               python-version: "3.11"
               cache: pip
@@ -645,7 +645,7 @@ jobs:
             run: pytest tests/smoke -q --maxfail=1 --junitxml=reports/smoke.xml
           - name: 归档报告
             if: always()
-            uses: actions/upload-artifact@v4
+            uses: actions/upload-artifact@v7
             with:
               name: smoke-report
               path: reports/
@@ -655,8 +655,8 @@ jobs:
         if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         steps:
-          - uses: actions/checkout@v4
-          - uses: actions/setup-python@v5
+          - uses: actions/checkout@v7
+          - uses: actions/setup-python@v7
             with:
               python-version: "3.11"
               cache: pip
@@ -668,7 +668,7 @@ jobs:
               pytest tests/ --cov=src --cov-fail-under=70 -q
           - name: 归档报告
             if: always()
-            uses: actions/upload-artifact@v4
+            uses: actions/upload-artifact@v7
             with:
               name: regression-report
               path: reports/

@@ -87,8 +87,8 @@ python3 --version
 # 安装包
 pip install requests
 
-# 指定版本
-pip install requests==2.31.0
+# 指定版本（示例，实际以 PyPI 当期版本为准）
+pip install requests==2.34.2
 
 # 升级
 pip install --upgrade requests

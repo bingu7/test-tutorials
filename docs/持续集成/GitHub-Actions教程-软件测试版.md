@@ -84,7 +84,7 @@ jobs:                       # 任务列表
   test:                     # 任务名称
     runs-on: ubuntu-latest  # 运行环境
     steps:                  # 步骤列表
-      - uses: actions/checkout@v4  # 检出代码
+      - uses: actions/checkout@v7  # 检出代码
       - name: Run tests           # 步骤名称
         run: pytest                # 执行命令
 ```
@@ -112,10 +112,10 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: '3.11'
     
@@ -194,10 +194,10 @@ jobs:
       fail-fast: false  # 某个失败不影响其他
     
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
     
@@ -214,10 +214,10 @@ jobs:
 
 ```yaml
 steps:
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 
 - name: Set up Python
-  uses: actions/setup-python@v5
+  uses: actions/setup-python@v7
   with:
     python-version: '3.11'
     cache: 'pip'  # 自动缓存 pip 依赖
@@ -230,10 +230,10 @@ steps:
 
 ```yaml
 steps:
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 
 - name: Cache pip
-  uses: actions/cache@v4
+  uses: actions/cache@v6
   with:
     path: ~/.cache/pip
     key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
@@ -248,21 +248,21 @@ steps:
 
 ```yaml
 steps:
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 
 - name: Run tests with coverage
   run: |
     pytest tests/ -v --cov=src --cov-report=html --cov-report=xml
 
 - name: Upload coverage report
-  uses: actions/upload-artifact@v4
+  uses: actions/upload-artifact@v7
   with:
     name: coverage-report
     path: htmlcov/
     retention-days: 30
 
 - name: Upload test results
-  uses: actions/upload-artifact@v4
+  uses: actions/upload-artifact@v7
   with:
     name: test-results
     path: |
@@ -312,10 +312,10 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: '3.11'
     
@@ -329,7 +329,7 @@ jobs:
         pytest tests/ -v --alluredir=allure-results
     
     - name: Upload Allure results
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: allure-results
         path: allure-results/
@@ -364,10 +364,10 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: '3.11'
     
@@ -388,7 +388,7 @@ jobs:
         DISPLAY: ':99'
     
     - name: Upload screenshots on failure
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: failure()
       with:
         name: screenshots
@@ -411,12 +411,12 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     
     - name: Set up Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: '20'
+        node-version: '24'
     
     - name: Install dependencies
       run: npm ci
@@ -428,7 +428,7 @@ jobs:
       run: npx playwright test
     
     - name: Upload Playwright report
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: always()
       with:
         name: playwright-report
@@ -468,10 +468,10 @@ jobs:
           --health-retries 5
     
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: '3.11'
     
@@ -487,7 +487,7 @@ jobs:
         DATABASE_URL: postgresql://test:test@localhost:5432/testdb
     
     - name: Upload API test report
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: always()
       with:
         name: api-test-report
@@ -521,7 +521,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Run tests
       run: pytest tests/ -v
 
@@ -566,7 +566,7 @@ runs:
   using: 'composite'
   steps:
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.python-version }}
         cache: 'pip'
@@ -585,7 +585,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     
     - name: Setup test environment
       uses: ./.github/actions/setup-test
@@ -613,7 +613,9 @@ steps:
 
 - name: Notify on failure
   if: failure()
-  uses: slackapi/slack-github-action@v1
+  uses: slackapi/slack-github-action@v4
+  env:
+    SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
   with:
     payload: |
       {
@@ -632,10 +634,10 @@ jobs:
         shard: [1, 2, 3, 4]
     
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: '3.11'
     
@@ -681,7 +683,7 @@ permissions:
   pull-requests: write
 
 steps:
-- uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 ```
 
 ### 6.3 性能优化
@@ -867,10 +869,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -978,10 +980,10 @@ jobs:
 
         steps:
           - name: Checkout code
-            uses: actions/checkout@v4
+            uses: actions/checkout@v7
 
           - name: Set up Python
-            uses: actions/setup-python@v5
+            uses: actions/setup-python@v7
             with:
               python-version: '3.11'
               cache: 'pip'          # 内置 pip 缓存，按 requirements.txt 命中
@@ -998,7 +1000,7 @@ jobs:
 
           - name: Upload test results
             if: always()            # 无论成功失败都留证
-            uses: actions/upload-artifact@v4
+            uses: actions/upload-artifact@v7
             with:
               name: junit-results
               path: reports/junit.xml
@@ -1030,7 +1032,7 @@ jobs:
 
       ```yaml
       - name: Cache pip
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
@@ -1055,7 +1057,7 @@ jobs:
     ```yaml
           - name: Upload test results
             if: always()
-            uses: actions/upload-artifact@v4
+            uses: actions/upload-artifact@v7
             with:
               name: junit-results
               path: reports/junit.xml

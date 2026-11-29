@@ -1058,7 +1058,7 @@ jstack <pid>
 # 推荐工具
 # - Arthas（阿里开源，功能最全，推荐）
 # - JProfiler（商业，图形化）
-# - VisualVM（免费，JDK 自带）
+# - VisualVM（免费，需单独下载 visualvm.github.io；JDK 9 起不再随 JDK 捆绑）
 ```
 
 ### 14.5 优化建议

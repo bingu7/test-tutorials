@@ -1029,9 +1029,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       
@@ -1045,7 +1045,7 @@ jobs:
       
       - name: Upload report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: test-results/
@@ -1054,10 +1054,10 @@ jobs:
 ### 12.2 Docker 运行
 
 ```dockerfile
-# 版本号需与 pip install playwright 的版本一致
-# 基础镜像标签按官方可用标签选择，如 noble / jammy 等系统版本
+# 版本号需与 pip install playwright 的版本一致（示例为 1.65 系）
+# 1.53 起新镜像统一基于 noble（Ubuntu 24.04），jammy 系已停更
 # 查看可用标签：https://mcr.microsoft.com/en-us/artifact/mar/playwright/python
-FROM mcr.microsoft.com/playwright/python:v1.52.0-jammy
+FROM mcr.microsoft.com/playwright/python:v1.65.0-noble
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
@@ -1400,7 +1400,7 @@ def test_login_success(page):
     allure_results: allure-results
 
 - name: Deploy report
-  uses: peaceiris/actions-gh-pages@v3
+  uses: peaceiris/actions-gh-pages@v4
   if: always()
   with:
     github_token: ${{ secrets.GITHUB_TOKEN }}

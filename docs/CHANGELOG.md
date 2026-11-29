@@ -115,6 +115,19 @@ description: 软件测试知识体系站点更新日志和版本记录。
   - **Appium 教程**：删除照抄会直接报错的 `webdriver.Remote(desired_capabilities=...)` 用法（Appium-Python-Client 3.0 起移除，统一走 `options=`）；`--base-path` 默认值纠正为 `/`（`/wd/hub` 是 1.x 行为）；1.x 状态由「维护」改为「已停止维护（3.x 已发布）」
   - **Docker 教程**：镜像加速器一节重写——中科大/网易/百度等公共加速地址 2024 年中后已陆续停止对外服务，旧配置照抄无效；改为「云厂商专属加速地址 + `docker info` 验证 + 入职问运维要 Harbor 私服」的现行做法
   - **GitLab CI/CD 教程**：Playwright 镜像 `v1.40.0-jammy` → `v1.65.0-noble`（jammy 系列 1.53 起停更，镜像版本需与 `@playwright/test` 一致，均补注释）；`bitnami/kubectl:latest` → `registry.k8s.io/kubectl`（Bitnami 镜像目录 2025-08 迁移至 bitnamilegacy 后冻结）
+- **12 处版本锚点更新（P1 批次，2026-11-29 对照 PyPI / GitHub Releases 逐一核实）**：
+  - **GitHub Actions 全站 action 升级**：`checkout` v4→v7、`setup-python` v5→v7、`upload-artifact` v4→v7、`cache` v4→v6、`setup-node` v4→v7、`node-version` 20→24（Node 20 已 EOL）、SHA pin 示例换成 v7.0.1 实际提交哈希；涉及 GH Actions、Selenium、Playwright、Postman、Requests+Allure、测试左右移、CICD 实战 7 篇教程共 40+ 处
+  - **`slack-github-action` v1→v4** 并补上缺失的 `SLACK_WEBHOOK_URL` 环境变量；**`codecov-action` v3→v7**（v4 起 token 必填，同步补上）；**`semgrep-action` 已弃用归档，改为直接跑 `semgrep scan` CLI**
+  - **pytest `hookwrapper=True` 全部改为 `wrapper=True` 新式钩子**（pytest 9 起旧写法报错）：Requests+Allure、Selenium、Appium 三篇教程共 4 处，并注明必须 `return` 报告对象
+  - **Requests+Allure 教程 8 个 pip 锁版本全部校准到 2026-11 实测组合**（requests 2.34.2 / pytest 9.2.0 / pytest-html 4.2.0 / allure-pytest 2.16.2 等）；Allure `2.30.0`→`2.46.2`（3 处 + Docker 教程 1 处）；"Allure 依赖 Java"注明为 Allure 2 特性（Allure 3 是 npm 生态）；结尾版本自述同步
+  - **Playwright 教程**：Docker 镜像 `python:v1.52.0-jammy`→`v1.65.0-noble`；`peaceiris/actions-gh-pages` v3→v4
+  - **Charles 教程**：文档说明补 Charles 5.x（2024 年发布、当前 5.2.x、付费升级、菜单结构基本一致）
+  - **Jenkins 教程**：Blue Ocean 两处标注"已停止积极维护，新装服务器不建议"
+  - **JMeter 教程**：VisualVM"JDK 自带"→"需单独下载（JDK 9 起不捆绑）"
+  - **Git 教程**：GitHub 设置路径"SSH and GPG keys"→"SSH keys"（已拆分）
+  - **接口测试教程**：BloomRPC（已停维护）改推 Postman gRPC/Apifox/grpcurl；YApi 标注多年停维护
+  - **职业发展路线图**：标题与薪资注明"2025 年调研口径"，页脚更新为 2026-11（不编造新数据，引导读者核对当期行情）
+  - **Python 基础教程**：requests 锁版本示例 2.31.0→2.34.2
 
 ### 计划中
 - 添加更多项目实战案例

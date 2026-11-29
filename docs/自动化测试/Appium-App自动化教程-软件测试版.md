@@ -929,10 +929,9 @@ def driver():
     yield driver
     driver.quit()
 
-@pytest.hookimpl(hookwrapper=True)
+@pytest.hookimpl(wrapper=True)
 def pytest_runtest_makereport(item, call):
-    outcome = yield
-    report = outcome.get_result()
+    report = yield   # yield 的返回值就是本次执行的报告对象
     if report.when == "call" and report.failed:
         # 失败截图
         driver = item.funcargs.get("driver")
@@ -942,6 +941,7 @@ def pytest_runtest_makereport(item, call):
                 name="failure_screenshot",
                 attachment_type=allure.attachment_type.PNG
             )
+    return report    # 必须返回报告对象，否则 pytest 拿不到结果
 ```
 
 ---
@@ -1234,10 +1234,9 @@ class TestOrder:
 `conftest.py`：
 
 ```python
-@pytest.hookimpl(hookwrapper=True)
+@pytest.hookimpl(wrapper=True)
 def pytest_runtest_makereport(item, call):
-    outcome = yield
-    report = outcome.get_result()
+    report = yield   # yield 的返回值就是本次执行的报告对象
     
     if report.when == "call" and report.failed:
         driver = item.funcargs.get("driver")
@@ -1255,6 +1254,7 @@ def pytest_runtest_makereport(item, call):
                 allure.attach(str(logs[-100:]), "Logcat", allure.attachment_type.TEXT)
             except:
                 pass
+    return report    # 必须返回报告对象，否则 pytest 拿不到结果
 ```
 
 加重试：

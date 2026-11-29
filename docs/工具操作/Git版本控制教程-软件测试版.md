@@ -162,7 +162,7 @@ cat ~/.ssh/id_ed25519.pub
 # 3. 复制公钥内容
 
 # 4. 粘贴到平台（注意 ed25519 用 id_ed25519.pub）
-# GitHub: Settings → SSH and GPG keys → New SSH key
+# GitHub: Settings → SSH keys → New SSH key（GPG keys 已拆分为独立菜单项）
 # GitLab: 头像 → Preferences → SSH Keys
 # Gitee: 设置 → 安全设置 → SSH 公钥
 

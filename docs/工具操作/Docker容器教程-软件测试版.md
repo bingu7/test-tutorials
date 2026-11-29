@@ -614,7 +614,7 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # 安装 Allure：构建前可到 releases 页面确认最新稳定版
-ARG ALLURE_VERSION=2.30.0
+ARG ALLURE_VERSION=2.46.2
 RUN wget -O allure.tgz https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.tgz && \
     tar -zxvf allure.tgz -C /opt && \
     ln -sf /opt/allure-${ALLURE_VERSION}/bin/allure /usr/local/bin/allure && \

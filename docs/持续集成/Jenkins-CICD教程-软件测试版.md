@@ -188,7 +188,7 @@ sudo systemctl enable jenkins
 |------|------|
 | **Git plugin** | Git 集成（通常已装） |
 | **Pipeline** | Pipeline 流水线（通常已装） |
-| **Blue Ocean** | 可视化 Pipeline |
+| **Blue Ocean** | 可视化 Pipeline（**已停止积极维护**，新版 Jenkins 兼容性差，仅老服务器有就别卸；新装服务器不建议，Pipeline 自带的 Stage View 够用） |
 | **Allure Jenkins Plugin** | Allure 报告集成 |
 | **HTML Publisher** | 发布 HTML 报告 |
 | **Email Extension** | 邮件通知扩展 |
@@ -342,7 +342,7 @@ Freestyle 适合简单任务，复杂场景应使用 Pipeline：
 | 版本控制 | 难 | 易（Jenkinsfile 入仓库） |
 | 复用性 | 低 | 高 |
 | 复杂逻辑 | 难 | 易 |
-| 可视化 | 一般 | 强（Blue Ocean） |
+| 可视化 | 一般 | 强（Pipeline Stage View；Blue Ocean 已停止积极维护，不作推荐） |
 
 ### 5.2 Pipeline 类型
 

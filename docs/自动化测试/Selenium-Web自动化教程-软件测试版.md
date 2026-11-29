@@ -1265,11 +1265,11 @@ def driver(request):
     yield driver
     driver.quit()
 
-@pytest.hookimpl(hookwrapper=True)
+@pytest.hookimpl(wrapper=True)
 def pytest_runtest_makereport(item, call):
-    """Pytest 钩子：用例失败时自动截图并附加到 Allure 报告。直接复制使用即可。"""
-    outcome = yield
-    report = outcome.get_result()
+    """Pytest 钩子：用例失败时自动截图并附加到 Allure 报告。直接复制使用即可。
+    （旧写法 hookwrapper=True 在 pytest 9 起已移除，新式写法必须 return 报告对象）"""
+    report = yield   # yield 的返回值就是本次执行的报告对象
     if report.when == "call" and report.failed:
         driver = item.funcargs.get("driver")
         if driver:
@@ -1283,6 +1283,7 @@ def pytest_runtest_makereport(item, call):
                 name="页面源码",
                 attachment_type=allure.attachment_type.TEXT
             )
+    return report
 ```
 
 ### 10.4 pytest.ini
@@ -1588,12 +1589,12 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.10'
+          python-version: '3.12'
 
       - name: Install Chrome
         run: |
@@ -1608,7 +1609,7 @@ jobs:
 
       - name: Upload report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-report
           path: ./reports/
