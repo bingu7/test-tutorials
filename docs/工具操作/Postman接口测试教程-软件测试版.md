@@ -118,11 +118,11 @@ Postman 是一款功能强大的 **API 开发与测试平台**，最初是 Chrom
 
 ### 2.2 注册登录
 
-- 首次启动建议注册账号，可享受：
+- 桌面版现在**必须登录账号**才能使用（早期版本可跳过登录离线使用的 Scratch Pad 模式已弃用），登录后可享受：
   - 云端同步 Collection、Environment
   - 多设备数据互通
   - 团队协作功能
-- 也可点击底部 `Skip and go to the app` 离线使用（数据仅保存在本地）
+- 没有账号就现场注册一个（免费，单人使用不收费）
 
 ### 2.3 基础设置
 
@@ -1191,7 +1191,7 @@ Collection Runner 按顺序执行，可验证整条业务链路。
 ### 14.1 Workspace 工作空间
 
 - **Personal Workspace**：个人工作空间，仅自己可见
-- **Team Workspace**：团队共享空间，成员可同时编辑（免费版有人数限制）
+- **Team Workspace**：团队共享空间，成员可同时编辑（注意：2026 年 3 月起免费计划仅限 **1 人**使用，多人协作需要付费的 Team 计划；个人练手用免费版完全够）
 
 ### 14.2 同步与分享
 
@@ -1433,7 +1433,9 @@ SSL Error: Unable to verify the first certificate
 ---
 
 !!! info "文档说明"
-    本教程基于 Postman 桌面版 10.x 编写，适用于 Windows/Mac/Linux。
+    本教程基于 Postman 桌面版编写（撰写时为 v10.x，后经 v11/v12 迭代），适用于 Windows/Mac/Linux。
+    v11 起界面有几处调整：`Tests` 标签更名为 `Scripts`（分 Pre-request / Post-response 两栏）、
+    Collection Runner 入口移入侧边栏。流程思路不变，个别按钮位置以你安装的版本为准。
 
 !!! warning "测试纪律"
     接口测试请在测试环境进行，禁止用真实用户数据测试，禁止在生产环境执行批量请求。涉及第三方接口需注意调用频率限制。

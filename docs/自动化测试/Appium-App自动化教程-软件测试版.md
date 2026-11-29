@@ -86,7 +86,7 @@ WebDriver 协议  转换指令       UiAutomator2/XCUITest
 |------|-----|-----|
 | 驱动 | 内置 | 插件化 |
 | 安装 | 简单 | 需装 driver |
-| 状态 | 维护 | 推荐用 |
+| 状态 | 已停止维护 | 推荐用（3.x 已发布） |
 
 > 本教程以 **Appium 2.x + Python** 为主。
 
@@ -913,7 +913,8 @@ newCommandTimeout: 600
 ```
 
 !!! info "说明"
-    YAML 中如果带 `appium:` 前缀（W3C 协议要求的厂商前缀），需用 `webdriver.Remote(desired_capabilities=...)` 直接传字典；而 `UiAutomator2Options.load_capabilities()` 会自动添加前缀，所以这里 key 不要带 `appium:`。
+    直接把整份 YAML 交给 `UiAutomator2Options.load_capabilities()` 加载即可（它会自动补 `appium:` 前缀，所以这里 key 不带前缀）；若手动 new `UiAutomator2Options` 逐项 set，则每个 key 都要带 `appium:` 前缀。
+    注意：不要再写 `webdriver.Remote(desired_capabilities=...)` 直传字典——Appium-Python-Client 3.0 起已移除该参数，统一用 `webdriver.Remote(command_executor=..., options=options)`。
 
 ### 9.3 conftest.py
 
@@ -1281,7 +1282,7 @@ appium -p 4724 --base-path /
 | 参数 | 含义 |
 |------|------|
 | `-p` | 指定 Appium Server 监听端口（默认 4723） |
-| `--base-path` | API 路径前缀（默认 /wd/hub） |
+| `--base-path` | API 路径前缀（2.x/3.x 默认 `/`；`/wd/hub` 是 1.x 的默认值） |
 
 每个 worker 用不同设备 + 端口：
 

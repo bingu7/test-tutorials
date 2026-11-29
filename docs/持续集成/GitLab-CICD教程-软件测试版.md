@@ -386,7 +386,9 @@ stages:
 
 test:
   stage: test
-  image: mcr.microsoft.com/playwright:v1.40.0-jammy
+  # 镜像版本必须与 frontend/package.json 里 @playwright/test 的版本一致（镜像内预装对应版本的浏览器）
+  # 1.53 起 jammy（Ubuntu 22.04）系列停更，新版本统一用 noble（Ubuntu 24.04）；可用 tag 见 https://mcr.microsoft.com/en-us/artifact/mar/playwright
+  image: mcr.microsoft.com/playwright:v1.65.0-noble
   before_script:
     - cd frontend
     - npm ci
@@ -467,7 +469,9 @@ test:
 
 deploy:
   stage: deploy
-  image: bitnami/kubectl:latest
+  # Bitnami 镜像目录 2025-08 起迁移到 bitnamilegacy（冻结不再更新），不要再写 bitnami/kubectl；
+  # kubectl 官方镜像在 registry.k8s.io/kubectl，版本按你的集群版本选
+  image: registry.k8s.io/kubectl:v1.37.3
   needs:
     - test
   script:

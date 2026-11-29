@@ -178,14 +178,17 @@ To generate this message, Docker took the following steps:
 
 国内访问 Docker Hub 慢，配置镜像加速器：
 
+!!! warning "2024 年中以后国内公共加速器大面积关停"
+    曾经广泛流传的公共加速地址（如中科大 `docker.mirrors.ustc.edu.cn`、网易 `hub-mirror.c.163.com`、百度 `mirror.baidubce.com`）已陆续停止对外服务，照抄网上旧配置大概率无效。现在可用的是**各云厂商发给本人的专属加速地址**，且各家的可用性也在随时变化，配置前先在厂商控制台确认。
+
+**以阿里云为例：** 登录[容器镜像服务控制台](https://help.aliyun.com/zh/acr/public/user-guide/configure-an-image-accelerator) → 镜像加速器 → 复制「您的专属加速地址」（形如 `https://<你的ID>.mirror.aliyuncs.com`）。
+
 **编辑 `/etc/docker/daemon.json`（Linux）或 Docker Desktop 设置：**
 
 ```json
 {
   "registry-mirrors": [
-    "https://docker.mirrors.ustc.edu.cn",
-    "https://hub-mirror.c.163.com",
-    "https://mirror.baidubce.com"
+    "https://<你的ID>.mirror.aliyuncs.com"
   ]
 }
 ```
@@ -195,6 +198,8 @@ To generate this message, Docker took the following steps:
 ```bash
 sudo systemctl restart docker
 ```
+
+**验证是否生效：** `docker info` 输出底部的 `Registry Mirrors` 中能看到你的加速地址。如果加速器失效，`docker pull` 会直接走 Docker Hub——公司内网通常自建 Harbor 私服，入职后优先问运维要内网地址。
 
 ### 2.5 Docker Hub 账号（可选）
 
