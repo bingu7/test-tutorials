@@ -150,6 +150,10 @@ description: 软件测试知识体系站点更新日志和版本记录。
   - **Appium 教程**：P0 写的"3.x 已发布"在复查日（2026-12-04）已过时——Appium 4.0 已于 2026-11 发布（要求 Node 22.22+/24.15+/26+，移除 `--strict-caps` 等参数）。已更新为 3.0/4.0 双版本说明
   - **Docker 教程 / GitLab 教程**：P2 批次漏换的写死 tag 补齐——`python:3.10` 系列（5 处 Dockerfile + 体积表，3.10 已 EOL）→ `3.13`；GitLab 构建镜像 `docker:24.0`/`-dind` → `29.10`（Hub 实查）
   - 教训：action/镜像 tag 的"必填/默认/首选"类断言不能只看 action.yml 的 `required: false` 字段就下结论，须找官方文档的调用示例印证（slack env 即因此写错）；版本号通报（如 Appium 4、Playwright 1.65）应以权威源快照为准，转引二手结论会引入时差错误
+- **修复 CI 部署阻断：lychee 误报 19 个失效锚点（2026-12-04）**：自 2026-09-22 起，Actions 的 lychee 检查（`--include-fragments`）持续报 19 个 `#sec-lab`/`#lab-restful-booker` "Cannot find fragment" 错误，`fail: true` 导致 build 中断，**两个线上站点（GitHub Pages + 宝塔服务器）已停更两个半月**
+  - **根因**：lychee 0.24.2 对**目录形式的本地 URL + fragment** 有 bug——`use_directory_urls` 输出 `../xxx/#anchor` 时，lychee 默认把目录当作查询目标本身（`index_files` 默认为 None），无论 fragment 是否存在都报 "Cannot find fragment"。本地实验证实：`xxx/#frag`（目录）误报，`xxx/index.html#frag` 检查正确，`xxx.html#frag` 正常报文件不存在
+  - **修复**：workflow 的 lychee 参数加 `--index-files index.html`，让目录链接解析到 `index.html` 再查 fragment。本地以同版本 lychee（v0.24.2）+ 同参数全量复现验证：36488 链接 **19 Errors → 0 Errors**
+  - 说明：本地 `_check_anchors.py` 一直判定这些锚点有效（它是对的——锚点确实存在），问题只在 lychee 的目录解析；此次不构成教程内容错误
 
 ### 计划中
 - 添加更多项目实战案例

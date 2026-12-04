@@ -95,7 +95,10 @@ jobs:
       - name: Check built site for broken internal links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --no-progress --include-fragments --exclude-path '^site/404\.html$' 'site/**/*.html'
+          # --index-files index.html：让目录形式的站内链接（use_directory_urls 的输出形态）
+          # 解析到目录下的 index.html 再做 fragment 检查。lychee 0.24.2 默认把目录当作
+          # 自身来查 fragment，导致 `xxx/#anchor` 无论锚点是否存在都误报 "Cannot find fragment"。
+          args: --offline --no-progress --include-fragments --index-files index.html --exclude-path '^site/404\.html$' 'site/**/*.html'
           fail: true
 
       - name: Setup GitHub Pages
