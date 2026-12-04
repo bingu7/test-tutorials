@@ -78,7 +78,7 @@ description: Docker 基础测验，检验镜像、容器、Dockerfile、数据�
 <label class="quiz-option"><input type="radio" name="q5" value="2"> IMAGE</label>
 <label class="quiz-option"><input type="radio" name="q5" value="3"> PULL</label>
 </div>
-<div class="quiz-explanation">💡 `FROM` 必须是 Dockerfile 的第一条有效指令，例如 `FROM python:3.10-slim`</div>
+<div class="quiz-explanation">💡 `FROM` 必须是 Dockerfile 的第一条有效指令，例如 `FROM python:3.13-slim`</div>
 </div>
 
 <div class="quiz-item" data-correct="2">

@@ -1055,7 +1055,7 @@ jobs:
 
 ```dockerfile
 # 版本号需与 pip install playwright 的版本一致（示例为 1.65 系）
-# 1.53 起新镜像统一基于 noble（Ubuntu 24.04），jammy 系已停更
+# 镜像按 Ubuntu LTS 分三个基础系列：jammy（22.04）/ noble（24.04，官方文档示例）/ resolute（26.04），均随版本发布
 # 查看可用标签：https://mcr.microsoft.com/en-us/artifact/mar/playwright/python
 FROM mcr.microsoft.com/playwright/python:v1.65.0-noble
 WORKDIR /app

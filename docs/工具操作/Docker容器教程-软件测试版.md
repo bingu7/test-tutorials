@@ -458,7 +458,7 @@ docker commit -m "add test data" mysql_test mysql_with_data:v1
 
 ```dockerfile
 # 基础镜像
-FROM python:3.10-slim
+FROM python:3.13-slim
 
 # 工作目录
 WORKDIR /app
@@ -505,7 +505,7 @@ docker run -d -p 5000:5000 myapp:v1
 
 ```dockerfile
 FROM ubuntu:22.04
-FROM python:3.10-slim
+FROM python:3.13-slim
 FROM eclipse-temurin:17-jre      # openjdk 官方镜像已停更，Java 改用 temurin
 FROM nginx:alpine
 ```
@@ -594,7 +594,7 @@ CMD ["app.py"]
 **Python 接口自动化测试：**
 
 ```dockerfile
-FROM python:3.10-slim
+FROM python:3.13-slim
 
 LABEL maintainer="tester@company.com"
 LABEL description="API automation test image"
@@ -704,9 +704,9 @@ CMD ["/app"]
 **5. 选择小镜像：** 用 alpine 或 slim
 
 ```dockerfile
-FROM python:3.10           # ~900MB
-FROM python:3.10-slim      # ~120MB
-FROM python:3.10-alpine    # ~50MB
+FROM python:3.13           # ~900MB
+FROM python:3.13-slim      # ~120MB
+FROM python:3.13-alpine    # ~50MB
 ```
 
 ---
@@ -1166,7 +1166,7 @@ docker compose up -d
 **Dockerfile：**
 
 ```dockerfile
-FROM python:3.10-slim
+FROM python:3.13-slim
 
 WORKDIR /app
 

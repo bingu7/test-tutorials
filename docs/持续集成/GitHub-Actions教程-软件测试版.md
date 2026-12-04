@@ -614,9 +614,9 @@ steps:
 - name: Notify on failure
   if: failure()
   uses: slackapi/slack-github-action@v4
-  env:
-    SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
   with:
+    webhook: ${{ secrets.SLACK_WEBHOOK_URL }}   # v2+ 起用输入参数传 webhook（v1 的 SLACK_WEBHOOK_URL env 方式已废弃）；secret 在 Settings → Secrets and variables → Actions 里建，值填 Slack incoming webhook URL
+    webhook-type: incoming-webhook
     payload: |
       {
         "text": "Workflow failed: ${{ github.workflow }}"

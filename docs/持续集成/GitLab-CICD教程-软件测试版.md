@@ -387,7 +387,8 @@ stages:
 test:
   stage: test
   # 镜像版本必须与 frontend/package.json 里 @playwright/test 的版本一致（镜像内预装对应版本的浏览器）
-  # 1.53 起 jammy（Ubuntu 22.04）系列停更，新版本统一用 noble（Ubuntu 24.04）；可用 tag 见 https://mcr.microsoft.com/en-us/artifact/mar/playwright
+  # tag 按 Ubuntu LTS 分 jammy（22.04）/ noble（24.04，官方示例）/ resolute（26.04）三个基础系列，版本号与镜像中的浏览器一一对应
+  # 可用 tag 见 https://mcr.microsoft.com/en-us/artifact/mar/playwright
   image: mcr.microsoft.com/playwright:v1.65.0-noble
   before_script:
     - cd frontend
@@ -447,9 +448,9 @@ variables:
 
 build:
   stage: build
-  image: docker:24.0
+  image: docker:29.10
   services:
-    - docker:24.0-dind
+    - docker:29.10-dind
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $IMAGE_TAG .

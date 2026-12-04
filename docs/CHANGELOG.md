@@ -112,15 +112,17 @@ description: 软件测试知识体系站点更新日志和版本记录。
   - **Postman 教程**：文档说明改为「撰写时 v10.x、后经 v11/v12 迭代」并补 `Tests`→`Scripts`、Runner 入口移入侧边栏两处界面变化；桌面版「Skip and go to the app 离线使用」已不可行（Scratch Pad 弃用、现需登录）；免费计划 2026-03 起仅限 1 人，团队协作需付费 Team 计划
   - **小程序与 H5 教程**：分包总体积上限 20MB → **30MB**（服务商代开发的小程序仍 20MB，官方文档现行口径），5.1 节与文末速查表两处同步
   - **Web 安全教程**：OWASP Top 10 由 2021 版整体更新为 **2025 版**（官方正式名单：安全配置错误升至 A02、软件供应链失败 A03（并入脆弱过时组件）、异常条件处理不当 A10（新增），SSRF 掉出前十），1.2 节对照表重写，另同步 6 处按 2021 编号作答的练习答案
-  - **Appium 教程**：删除照抄会直接报错的 `webdriver.Remote(desired_capabilities=...)` 用法（Appium-Python-Client 3.0 起移除，统一走 `options=`）；`--base-path` 默认值纠正为 `/`（`/wd/hub` 是 1.x 行为）；1.x 状态由「维护」改为「已停止维护（3.x 已发布）」
+  - **Appium 教程**：删除照抄会直接报错的 `webdriver.Remote(desired_capabilities=...)` 用法（Appium-Python-Client 3.0.0 起在 Breaking Changes 中移除该参数，统一走 `options=`）；`--base-path` 默认值纠正为 `/`（`/wd/hub` 是 1.x 行为）；1.x 状态由「维护」改为「已停止维护（3.0 于 2025-08 发布、4.0 于 2026-11 发布）」
   - **Docker 教程**：镜像加速器一节重写——中科大/网易/百度等公共加速地址 2024 年中后已陆续停止对外服务，旧配置照抄无效；改为「云厂商专属加速地址 + `docker info` 验证 + 入职问运维要 Harbor 私服」的现行做法
-  - **GitLab CI/CD 教程**：Playwright 镜像 `v1.40.0-jammy` → `v1.65.0-noble`（jammy 系列 1.53 起停更，镜像版本需与 `@playwright/test` 一致，均补注释）；`bitnami/kubectl:latest` → `registry.k8s.io/kubectl`（Bitnami 镜像目录 2025-08 迁移至 bitnamilegacy 后冻结）
+  - **GitLab CI/CD 教程**：Playwright 镜像 `v1.40.0-jammy` → `v1.65.0-noble`（镜像版本需与 `@playwright/test` 一致，均补注释）；`bitnami/kubectl:latest` → `registry.k8s.io/kubectl`（Bitnami 镜像目录 2025-08 迁移至 bitnamilegacy 后冻结）
 - **12 处版本锚点更新（P1 批次，2026-11-29 对照 PyPI / GitHub Releases 逐一核实）**：
   - **GitHub Actions 全站 action 升级**：`checkout` v4→v7、`setup-python` v5→v7、`upload-artifact` v4→v7、`cache` v4→v6、`setup-node` v4→v7、`node-version` 20→24（Node 20 已 EOL）、SHA pin 示例换成 v7.0.1 实际提交哈希；涉及 GH Actions、Selenium、Playwright、Postman、Requests+Allure、测试左右移、CICD 实战 7 篇教程共 40+ 处
-  - **`slack-github-action` v1→v4** 并补上缺失的 `SLACK_WEBHOOK_URL` 环境变量；**`codecov-action` v3→v7**（v4 起 token 必填，同步补上）；**`semgrep-action` 已弃用归档，改为直接跑 `semgrep scan` CLI**
+  - **`slack-github-action` v1→v4**（v2+ 起改用 `webhook`/`webhook-type: incoming-webhook` 输入传 webhook URL，v1 的 `SLACK_WEBHOOK_URL` env 方式已废弃）；**`codecov-action` v3→v7**（私有仓库需 repo token，公开仓库可在 Codecov 后台选择性关闭 tokenless）；**`semgrep-action` 已弃用归档，改为直接跑 `semgrep scan` CLI**
   - **pytest `hookwrapper=True` 全部改为 `wrapper=True` 新式钩子**（pytest 9 起旧写法报错）：Requests+Allure、Selenium、Appium 三篇教程共 4 处，并注明必须 `return` 报告对象
   - **Requests+Allure 教程 8 个 pip 锁版本全部校准到 2026-11 实测组合**（requests 2.34.2 / pytest 9.2.0 / pytest-html 4.2.0 / allure-pytest 2.16.2 等）；Allure `2.30.0`→`2.46.2`（3 处 + Docker 教程 1 处）；"Allure 依赖 Java"注明为 Allure 2 特性（Allure 3 是 npm 生态）；结尾版本自述同步
   - **Playwright 教程**：Docker 镜像 `python:v1.52.0-jammy`→`v1.65.0-noble`；`peaceiris/actions-gh-pages` v3→v4
+  - **Docker 教程（复核追加）**：`python:3.10` 系列 tag（5 处 Dockerfile + 体积对照表）统一升 `3.13`（3.10 已 2026-10 EOL）
+  - **GitLab 教程（复核追加）**：构建镜像 `docker:24.0`/`docker:24.0-dind` → `docker:29.10`/`29.10-dind`（Docker Hub 实查现行 major）
   - **Charles 教程**：文档说明补 Charles 5.x（2024 年发布、当前 5.2.x、付费升级、菜单结构基本一致）
   - **Jenkins 教程**：Blue Ocean 两处标注"已停止积极维护，新装服务器不建议"
   - **JMeter 教程**：VisualVM"JDK 自带"→"需单独下载（JDK 9 起不捆绑）"
@@ -138,8 +140,16 @@ description: 软件测试知识体系站点更新日志和版本记录。
   - **禅道教程**：2.4 节前新增"菜单路径与版本对应"说明（15-18 版路径为主，20/21 版导航已重构）
   - **AI 辅助测试教程**：Copilot 快捷键注明随版本变化；"免费网页版会将对话用于训练"改为反映现行各厂商策略（付费/API 默认不训练）；OWASP LLM Top 10 标注为 2025 版（原表内容即 2025 版，无需改条目）
   - **移动端专项教程**：兼容矩阵 OS 行更新为 Android 8.0-16 / iOS 13-26（iOS 26 按年份命名）
-  - **Postman 教程**：Flows 标注官方已转维护态（2026-01 Webhooks 下线）；鉴权表补注 v10 后还有 JWT Bearer 等；两处 `Tests` 标签补注 v11 更名 Scripts
+  - **Postman 教程**：Flows 标注官方已转维护态（2026-01 Webhooks 下线）；鉴权表补注官方下拉还含 Hawk/NTLM/Akamai EdgeGrid/Atlassian ASAP（**无**独立"JWT"类型，JWT 走 Bearer Token）；两处 `Tests` 标签补注 v11 更名 Scripts
   - **测试左右移教程**：ChaosBlade 下载 tag 1.7.2 → 1.8.2（Releases 实查 2026-10 最新主线），并注明以 releases 页为准
+- **复核修正 6 处自身修改错误（2026-12-04，对 P0/P1/P2 三批 diff 逐条对照官方来源复查）**：
+  - **GitHub Actions 教程**：`slack-github-action` 的调用方式写错了——v2+ 起 incoming webhook 须用 `webhook`/`webhook-type` **输入参数**传 URL（v1 的 `SLACK_WEBHOOK_URL` env 方式已废弃）。已按 Slack 官方文档示例改正；此前错写成 env 方式，照抄会直接失败
+  - **Postman 教程**：鉴权类型注释里"JWT Bearer"是错的——Postman 官方鉴权列表（Digest/OAuth 1.0/OAuth 2.0/Hawk/AWS Signature/NTLM/Akamai EdgeGrid/Atlassian ASAP）没有独立 JWT 类型，JWT 用 Bearer Token。已改正
+  - **Postman 教程**：文档说明中"Collection Runner 入口移入侧边栏"未经证实且与 v12 事实不符（Runner 是顶部 Run 按钮打开）。已删除该断言，仅保留已核实的 `Tests`→`Scripts`（`Scripts > Post-response`，官方文档确认）
+  - **Playwright 教程 / GitLab 教程**："jammy 系列 1.53 起停更"写错了——MCR tag 列表与官方文档均显示 jammy（22.04）与 noble（24.04）、resolute（26.04）三个基础系列至今并行发布，官方文档示例用 noble。已改为准确表述
+  - **Appium 教程**：P0 写的"3.x 已发布"在复查日（2026-12-04）已过时——Appium 4.0 已于 2026-11 发布（要求 Node 22.22+/24.15+/26+，移除 `--strict-caps` 等参数）。已更新为 3.0/4.0 双版本说明
+  - **Docker 教程 / GitLab 教程**：P2 批次漏换的写死 tag 补齐——`python:3.10` 系列（5 处 Dockerfile + 体积表，3.10 已 EOL）→ `3.13`；GitLab 构建镜像 `docker:24.0`/`-dind` → `29.10`（Hub 实查）
+  - 教训：action/镜像 tag 的"必填/默认/首选"类断言不能只看 action.yml 的 `required: false` 字段就下结论，须找官方文档的调用示例印证（slack env 即因此写错）；版本号通报（如 Appium 4、Playwright 1.65）应以权威源快照为准，转引二手结论会引入时差错误
 
 ### 计划中
 - 添加更多项目实战案例

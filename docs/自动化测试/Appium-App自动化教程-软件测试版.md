@@ -86,7 +86,9 @@ WebDriver 协议  转换指令       UiAutomator2/XCUITest
 |------|-----|-----|
 | 驱动 | 内置 | 插件化 |
 | 安装 | 简单 | 需装 driver |
-| 状态 | 已停止维护 | 推荐用（3.x 已发布） |
+| 状态 | 已停止维护 | 推荐用（3.0 于 2025-08 发布；4.0 于 2026-11 发布，要求 Node 22.22+/24.15+/26+） |
+
+> 版本说明：Appium 4.0 起移除了 `--strict-caps` 等旧 server 参数、标准 capability 名改为大小写敏感；本教程以 **2.x** 为主（存量公司主力），3/4 的 Python client 用法与本文基本一致，差异集中在 server 启动参数。
 
 > 本教程以 **Appium 2.x + Python** 为主。
 
@@ -1282,7 +1284,7 @@ appium -p 4724 --base-path /
 | 参数 | 含义 |
 |------|------|
 | `-p` | 指定 Appium Server 监听端口（默认 4723） |
-| `--base-path` | API 路径前缀（2.x/3.x 默认 `/`；`/wd/hub` 是 1.x 的默认值） |
+| `--base-path` | API 路径前缀（2.x/3.x/4.x 默认 `/`；`/wd/hub` 是 1.x 的默认值） |
 
 每个 worker 用不同设备 + 端口：
 

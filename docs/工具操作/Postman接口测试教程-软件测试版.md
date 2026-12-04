@@ -472,7 +472,7 @@ Postman 内置多种鉴权方式，选中后自动添加对应 Header：
 | `Digest Auth` | 摘要鉴权 |
 | `AWS Signature` | AWS 签名 |
 
-> 实际支持不止这 8 种（v10 后还加了 JWT Bearer、Hawk、NTLM、Akamai EdgeGrid 等），新手掌握上表几种就够用，其余遇到再查。
+> 实际支持的鉴权类型远不止这 8 种——Postman 的下拉列表里还有 Hawk、NTLM、Akamai EdgeGrid、Atlassian ASAP 等（多为特定场景的遗留类型，没有独立的类型名叫"JWT"，JWT 就用上表的 Bearer Token）。新手掌握上表几种就够用，其余遇到再查。
 
 **Bearer Token 示例：**
 
@@ -1436,8 +1436,8 @@ SSL Error: Unable to verify the first certificate
 
 !!! info "文档说明"
     本教程基于 Postman 桌面版编写（撰写时为 v10.x，后经 v11/v12 迭代），适用于 Windows/Mac/Linux。
-    v11 起界面有几处调整：`Tests` 标签更名为 `Scripts`（分 Pre-request / Post-response 两栏）、
-    Collection Runner 入口移入侧边栏。流程思路不变，个别按钮位置以你安装的版本为准。
+    v11/v12 界面有一处确认变化：原来写测试脚本的 `Tests` 标签已并入 `Scripts` 标签（下分 Pre-request / Post-response 两栏，Postman 官方文档现称 "Scripts > Post-response"）。
+    流程思路不变，个别按钮位置以你安装的版本为准。
 
 !!! warning "测试纪律"
     接口测试请在测试环境进行，禁止用真实用户数据测试，禁止在生产环境执行批量请求。涉及第三方接口需注意调用频率限制。
