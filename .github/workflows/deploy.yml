@@ -46,7 +46,7 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Cache social card assets
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .cache
           key: social-cards-${{ runner.os }}-${{ hashFiles('requirements.txt', 'mkdocs.yml') }}
