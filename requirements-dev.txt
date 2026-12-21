@@ -1,4 +1,4 @@
 # 自写 JS 的 Playwright 冒烟测试（tests/test_smoke.py）依赖。
 # CI 里在安装完 requirements.txt 后装这一份，并执行 playwright install chromium。
 pytest==9.0.3
-playwright==1.60.0
+playwright==1.66.0
