@@ -18,7 +18,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # ubuntu-latest 已指向 26.04，而 Playwright 1.60.0 尚不支持该版本；
+    # 固定 24.04，保证 playwright install --with-deps chromium 可安装。
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
