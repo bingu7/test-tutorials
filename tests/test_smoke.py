@@ -63,14 +63,19 @@ def browser():
 
 
 @pytest.fixture
-def page(browser):
+def page(browser, site_url):
     ctx = browser.new_context(viewport={"width": 1400, "height": 900})
-    # 首页会请求 api.github.com 的 release（离线/CI 里会 404）。它不属于本站行为，
-    # 这里用空 JSON 打桩，保证「首页无 console error」断言看的是本站自己的 JS。
-    ctx.route(
-        "https://api.github.com/**",
-        lambda route: route.fulfill(status=200, content_type="application/json", body="{}"),
-    )
+
+    # CI 能访问外网，但外站响应不可控：giscus 对没有 Discussion 的测验页会 404，
+    # api.github.com 的 release 请求在离线/CI 里也会 404。这些不属于本站行为，
+    # 统一用空 200 打桩，保证「无 console error」断言看的是本站自己的 JS。
+    def _stub_external(route):
+        if route.request.url.startswith(site_url):
+            route.continue_()
+        else:
+            route.fulfill(status=200, content_type="application/javascript", body="")
+
+    ctx.route("**/*", _stub_external)
     p = ctx.new_page()
     yield p
     ctx.close()
