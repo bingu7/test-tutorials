@@ -149,7 +149,7 @@ jobs:
 
       - name: Download site artifact
         if: steps.server.outputs.enabled == 'true'
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: site
           path: site/
