@@ -25,12 +25,13 @@ def clean(text: str) -> str:
 
 
 def main() -> int:
-    if not SRC.exists():
-        print(f"找不到 {SRC}，请先执行 mkdocs build", file=sys.stderr)
+    src = Path(sys.argv[1]) if len(sys.argv) > 1 else SRC
+    if not src.exists():
+        print(f"找不到 {src}，请先执行 mkdocs build", file=sys.stderr)
         return 1
 
-    before_bytes = SRC.stat().st_size
-    data = json.loads(SRC.read_text(encoding="utf-8"))
+    before_bytes = src.stat().st_size
+    data = json.loads(src.read_text(encoding="utf-8"))
 
     for entry in data["docs"]:
         entry["text"] = clean(entry.get("text", ""))
@@ -40,12 +41,12 @@ def main() -> int:
     # 去掉清洗后变空的条目（通常是被折叠的空提示框）
     data["docs"] = [e for e in data["docs"] if e["text"] or e["title"]]
 
-    SRC.write_text(
+    src.write_text(
         json.dumps(data, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
 
-    after_bytes = SRC.stat().st_size
+    after_bytes = src.stat().st_size
     saved = (1 - after_bytes / before_bytes) * 100
     print(
         f"search_index.json: {before_bytes/1e6:.2f} MB → {after_bytes/1e6:.2f} MB"

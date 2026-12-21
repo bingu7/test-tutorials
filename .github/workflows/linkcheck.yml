@@ -1,0 +1,48 @@
+name: Weekly external link check
+
+on:
+  schedule:
+    # 每周一 01:00 UTC 跑一次；外链坏掉不应该卡发版，所以只出报告不改结论
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linkcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check external links
+        id: lychee
+        continue-on-error: true
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # 不 --offline：这正是要真正访问外链。占位域名（*.example.com）和本机
+          # 地址在文档里当示例出现，永远连不上，先排除；其余 301 个外链全验。
+          args: >-
+            --no-progress
+            --max-concurrency 8
+            --timeout 20
+            --max-retries 1
+            --exclude 'example\.com'
+            --exclude 'localhost'
+            --exclude '127\.0\.0\.1'
+            --exclude '192\.168\.'
+            'docs/**/*.md'
+          output: linkcheck-report.md
+          fail: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload link check report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: linkcheck-report
+          path: linkcheck-report.md
+          retention-days: 30

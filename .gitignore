@@ -18,4 +18,5 @@ docs/.playwright-mcp/
 # Root draft tutorial markdown files
 /*.md
 !/README.md
+!/CHANGELOG-archive.md
 _check_links.py

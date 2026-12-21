@@ -13,7 +13,7 @@ edit_uri: edit/main/docs/
 theme:
   name: material
   language: zh
-  logo: assets/images/bingu-logo.png
+  logo: assets/images/bingu-logo.webp
   custom_dir: overrides          # 自定义模板（评论系统等）
   # 关闭 Google Fonts 远程加载：改用系统字体栈（见 extra.css），
   # 避免国内访问 fonts.googleapis.com 超时拖慢首屏
@@ -57,9 +57,11 @@ plugins:
   - meta:                        # 支持 .meta.yml 批量设置页面元数据（评论开关等）
       meta_file: .meta.yml
   - git-revision-date-localized:   # 页面底部显示“最后更新”时间
+      enabled: !ENV [CI, false]
       enable_creation_date: false
       type: date
       locale: zh
+      timezone: Asia/Shanghai
   # 社交分享卡片（og:image）：仅在 CI 生成，本地构建跳过（省去下载中文字体）
   # 背景色不显式指定：默认跟随站点 palette 的 primary 色（indigo #4051b5）
   - social:
@@ -269,12 +271,23 @@ extra:
 
 # 自定义代码块复制按钮提示
 extra_javascript:
-  - javascripts/common.js
-  - javascripts/navigation.js
-  - javascripts/quiz.js
-  - javascripts/progress.js
-  - javascripts/related.js
-  - javascripts/learning-progress.js
-  - javascripts/mermaid.js
-  - javascripts/codelab.js
-  - javascripts/interactive.js
+  # 用 path + defer：9 个脚本保持原有先后顺序，但下载不再阻塞 HTML 解析。
+  # 顺序是依赖顺序（common 先于全部；quiz 先于 interactive 的 initQuizzes）。
+  - path: javascripts/common.js
+    defer: true
+  - path: javascripts/navigation.js
+    defer: true
+  - path: javascripts/quiz.js
+    defer: true
+  - path: javascripts/progress.js
+    defer: true
+  - path: javascripts/related.js
+    defer: true
+  - path: javascripts/learning-progress.js
+    defer: true
+  - path: javascripts/mermaid.js
+    defer: true
+  - path: javascripts/codelab.js
+    defer: true
+  - path: javascripts/interactive.js
+    defer: true
